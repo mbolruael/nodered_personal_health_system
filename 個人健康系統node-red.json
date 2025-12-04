@@ -1,0 +1,1804 @@
+[
+    {
+        "id": "ce2f06092ba0b89e",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "自我監督網址",
+        "url": "/selfmonitoring",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 1500,
+        "wires": [
+            [
+                "6b7a112e4314b6c3"
+            ]
+        ]
+    },
+    {
+        "id": "0ef9ab49da4b8f1e",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 530,
+        "y": 1500,
+        "wires": []
+    },
+    {
+        "id": "8f6e0b9c2cb82329",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "看診進度查詢網址(使用者)",
+        "url": "/progressquery",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 230,
+        "y": 900,
+        "wires": [
+            [
+                "3d310a016952a5b7"
+            ]
+        ]
+    },
+    {
+        "id": "71b5f8d7c247da9c",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 590,
+        "y": 900,
+        "wires": []
+    },
+    {
+        "id": "3d310a016952a5b7",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "index",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>看診進度查詢</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #f4f4f4;\n      display: flex;\n      justify-content: center; /* 水平居中 */\n      align-items: center;   /* 垂直居中 */\n      min-height: 100vh;     /* 占滿瀏覽器高度 */\n    }\n    .container {\n      text-align: center; /* 文本和內容居中 */\n      max-width: 800px;\n      width: 100%;\n      background-color: #fff;\n      border-radius: 8px;\n      padding: 20px;\n      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n    }\n    h1 {\n      margin-bottom: 20px;\n      color: #333;\n    }\n    table {\n      width: 100%;\n      border-collapse: collapse;\n      margin: 20px 0;\n    }\n    th, td {\n      padding: 10px;\n      text-align: center;\n      border: 1px solid #ddd;\n    }\n    th {\n      background-color: #0078d7;\n      color: white;\n    }\n    .return-button {\n      display: inline-block;\n      margin: 10px auto 20px; /* 上下和居中 */\n      background-color: #0078d7;\n      color: white;\n      padding: 10px 15px;\n      border: none;\n      border-radius: 4px;\n      text-decoration: none;\n      font-size: 16px;\n      cursor: pointer;\n    }\n    .return-button:hover {\n      background-color: #005a9e;\n    }\n  </style>\n</head>\n<body>\n\n<div class=\"container\">\n  <h1>看診進度查詢</h1>\n\n  <table id=\"progress-table\">\n    <thead>\n      <tr>\n        <th>科別</th>\n        <th>當前號碼</th>\n        <th>總候診人數</th>\n      </tr>\n    </thead>\n    <tbody>\n      <!-- 數據將通過JavaScript動態插入 -->\n    </tbody>\n  </table>\n   <a href=\"/dashboard\" class=\"return-button\">返回首頁</a>\n</div>\n\n<script>\n  // 固定科別列表及預設值\n  const departments = [\n    \"內科\", \"外科\", \"眼科\", \"婦科\", \"骨科\",\n    \"耳鼻喉科\", \"兒科\", \"泌尿科\", \"消化內科\", \"心臟科\", \"內分泌科\"\n  ];\n\n  function initializeProgressData() {\n    let progressData = JSON.parse(localStorage.getItem('progressData')) || [];\n    if (progressData.length === 0) {\n      // 初始化每個科別的預設值\n      progressData = departments.map(department => ({\n        department,\n        currentNumber: 0,\n        totalWaiting: 0\n      }));\n      localStorage.setItem('progressData', JSON.stringify(progressData));\n    }\n    return progressData;\n  }\n\n  function loadProgress() {\n    const progressData = initializeProgressData();\n    const tableBody = document.querySelector('#progress-table tbody');\n    tableBody.innerHTML = ''; // 清空表格內容\n\n    progressData.forEach(item => {\n      const row = `\n        <tr>\n          <td>${item.department}</td>\n          <td>${item.currentNumber}</td>\n          <td>${item.totalWaiting}</td>\n        </tr>\n      `;\n      tableBody.insertAdjacentHTML('beforeend', row);\n    });\n  }\n\n  // 初始化頁面\n  loadProgress();\n\n  // 每5秒自動更新\n  setInterval(loadProgress, 5000);\n</script>\n\n</body>\n</html>\n",
+        "output": "str",
+        "x": 430,
+        "y": 900,
+        "wires": [
+            [
+                "71b5f8d7c247da9c"
+            ]
+        ]
+    },
+    {
+        "id": "c45cfe08387c796a",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "檢驗報告查詢網址",
+        "url": "/inspectionreport",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 210,
+        "y": 1140,
+        "wires": [
+            [
+                "42d0f3356a28f90b"
+            ]
+        ]
+    },
+    {
+        "id": "2beb780e258ec159",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 590,
+        "y": 1140,
+        "wires": []
+    },
+    {
+        "id": "42d0f3356a28f90b",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "index",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>檢驗報告查詢</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #f9f9f9;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      min-height: 100vh;\n    }\n\n    .container {\n      max-width: 1000px;\n      background: #fff;\n      padding: 40px;\n      border-radius: 8px;\n      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n      text-align: center;\n    }\n\n    h1 {\n      color: #333;\n    }\n\n    label {\n      display: block;\n      margin: 10px 0 5px;\n      font-weight: bold;\n    }\n\n    input {\n      width: 95%;\n      padding: 10px;\n      margin-bottom: 15px;\n      border: 1px solid #ccc;\n      border-radius: 4px;\n    }\n\n  .return-button {\n      display: block;\n      width: 92%;\n      padding: 12px;\n      background-color: #6c757d;\n      color: white;\n      text-decoration: none;\n      border-radius: 6px;\n      font-size: 16px;\n      cursor: pointer;\n    }button {\n      width: 100%;\n      padding: 12px;\n      background-color: #0078d7;\n      color: white;\n      border: none;\n      border-radius: 6px;\n      font-size: 16px;\n      cursor: pointer;\n      margin-bottom: 15px;\n    }\n    button:hover {\n      background-color: #005bb5;\n    }\n\n    .return-button:hover {\n      background-color: #5a6268;\n    }\n\n    .result {\n      margin-top: 20px;\n      padding: 10px;\n      background-color: #f0f0f0;\n      border: 1px solid #ccc;\n      border-radius: 4px;\n      text-align: left;\n    }\n\n    .error {\n      color: red;\n      font-weight: bold;\n      margin-top: 10px;\n    }\n\n    .patient-info, .test-info {\n      margin-bottom: 20px;\n      padding: 15px;\n      border: 1px solid #ddd;\n      border-radius: 8px;\n      background-color: #f9f9f9;\n    }\n\n    .patient-info h4, .test-info h4 {\n      font-size: 1.2em;\n      margin-bottom: 10px;\n    }\n\n    .patient-info p, .test-info p {\n      font-size: 1em;\n      line-height: 1.6;\n    }\n  </style>\n</head>\n<body>\n\n<div class=\"container\">\n  <h1>檢驗報告查詢</h1>\n  <form id=\"search-form\">\n    <label for=\"username\">身份證字號：</label>\n    <input type=\"text\" id=\"username\" placeholder=\"請輸入身份證字號\" required>\n\n    <label for=\"password\">出生日期（民國格式）：</label>\n    <input type=\"text\" id=\"password\" placeholder=\"請輸入出生日期（民國格式）\" required>\n\n    <button type=\"submit\">查詢</button>\n  </form>\n\n  <a href=\"/dashboard\" class=\"return-button\">返回首頁</a>\n\n  <div class=\"result\" id=\"result\" style=\"display: none;\"></div>\n  <div class=\"error\" id=\"errorMessage\"></div>\n</div>\n\n<script>\n  // 當頁面加載時，從 API 獲取資料\n  let users = [];\n  window.onload = function() {\n    fetch('http://127.0.0.1:1880/inspectionreport-api')\n      .then(response => response.json())\n      .then(data => {\n        users = data; // 儲存從 API 獲取的資料\n      })\n      .catch(error => {\n        console.error('Error fetching data:', error);\n        alert('Failed to fetch user data');\n      });\n  };\n\n  // 查詢並顯示資料\n  document.getElementById(\"search-form\").addEventListener(\"submit\", function(event) {\n    event.preventDefault();\n\n    // 清空之前的錯誤訊息和結果\n    const errorMessageDiv = document.getElementById(\"errorMessage\");\n    const resultDiv = document.getElementById(\"result\");\n    resultDiv.style.display = \"none\";\n    errorMessageDiv.innerHTML = \"\";\n    resultDiv.innerHTML = \"\";\n\n    const username = document.getElementById(\"username\").value.trim();\n    const password = document.getElementById(\"password\").value.trim();\n\n    // 檢查是否兩個欄位都有輸入\n    if (!username || !password) {\n      errorMessageDiv.innerHTML = '請輸入身份證字號和出生日期（民國格式）。';\n      return;\n    }\n\n    // 查找匹配資料\n    const user = users.find(u => u.username === username && u.password === password);\n\n    if (user) {\n      // 顯示查詢結果\n      resultDiv.style.display = \"block\";\n      resultDiv.innerHTML = `\n        <h3>查詢結果：</h3>\n\n        <div class=\"patient-info\">\n          <h4>病人資料：</h4>\n          <p><strong>姓名：</strong>${user.name}</p>\n          <p><strong>性別：</strong>${user.gender}</p>\n          <p><strong>生日：</strong>${new Date(user.dob).toLocaleDateString()}</p>\n          <p><strong>聯絡方式：</strong>${user.contact}</p>\n          <p><strong>身高：</strong>${user.height} cm</p>\n          <p><strong>體重：</strong>${user.weight} kg</p>\n          <p><strong>血型：</strong>${user.blood_type}</p>\n          <p><strong>過敏原：</strong>${user.allergies || '無'}</p>\n          <p><strong>特殊病史：</strong>${user.medical_history || '無'}</p>\n        </div>\n\n        <div class=\"test-info\">\n          <h4>檢驗報告：</h4>\n          <p><strong>檢驗項目名稱：</strong>${user.test_name}</p>\n          <p><strong>檢驗代碼：</strong>${user.test_code}</p>\n          <p><strong>檢驗日期：</strong>${new Date(user.test_date).toLocaleString()}</p>\n          <p><strong>檢驗結果值：</strong>${user.result_value}</p>\n          <p><strong>檢驗結果單位：</strong>${user.result_unit}</p>\n          <p><strong>檢驗狀態：</strong>${user.result_status}</p>\n          <p><strong>檢驗結果解釋：</strong>${user.interpretation}</p>\n        </div>\n      `;\n\n      errorMessageDiv.innerHTML = ''; // 清空錯誤訊息\n    } else {\n      // 查無資料，顯示錯誤訊息\n      errorMessageDiv.innerHTML = '查無資料，請檢查您輸入的身份證字號或出生日期是否正確。';\n    }\n  });\n</script>\n\n</body>\n</html>\n",
+        "output": "str",
+        "x": 430,
+        "y": 1140,
+        "wires": [
+            [
+                "2beb780e258ec159"
+            ]
+        ]
+    },
+    {
+        "id": "1aa8847ce9cde272",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "衛教資訊查詢網址",
+        "url": "/healtheducation",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 210,
+        "y": 1280,
+        "wires": [
+            [
+                "03c79a748759ecde"
+            ]
+        ]
+    },
+    {
+        "id": "5e3f23982cb872e7",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 530,
+        "y": 1280,
+        "wires": []
+    },
+    {
+        "id": "214e50cecfb02444",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "藥物查詢網址",
+        "url": "/query-datar",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 1020,
+        "wires": [
+            [
+                "13a3bf4bac6d32dc"
+            ]
+        ]
+    },
+    {
+        "id": "18abf07c68d08c07",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 530,
+        "y": 1020,
+        "wires": []
+    },
+    {
+        "id": "13a3bf4bac6d32dc",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-TW\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>查詢資料</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            margin: 0;\n            padding: 0;\n            background-color: #f4f4f9;\n            color: #333;\n            display: flex;\n            justify-content: center; /* 水平居中 */\n            align-items: center;   /* 垂直居中 */\n            min-height: 100vh;     /* 占滿瀏覽器高度 */\n        }\n        .container {\n            text-align: center;\n            padding: 20px;\n            background: white;\n            border-radius: 10px;\n            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n        }\n        h1 {\n            color: #4CAF50;\n            margin-bottom: 20px;\n        }\n        label {\n            font-size: 1.2em;\n            margin-bottom: 10px;\n            display: block;\n        }\n        input[type=\"text\"] {\n            width: 100%;\n            max-width: 300px;\n            padding: 10px;\n            font-size: 1em;\n            margin-bottom: 15px;\n            border: 1px solid #ccc;\n            border-radius: 5px;\n            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);\n        }\n        .button-container {\n            display: flex;\n            justify-content: center;\n            gap: 20px; /* 按鈕間距 */\n            margin-top: 20px;\n        }\n        button {\n            padding: 10px 20px;\n            font-size: 1em;\n            color: white;\n            background-color: #4CAF50;\n            border: none;\n            border-radius: 5px;\n            cursor: pointer;\n            transition: background-color 0.3s ease;\n            width: 150px; /* 統一按鈕寬度 */\n        }\n        button:hover {\n            background-color: #45a049;\n        }\n        .return-button {\n            background-color: #0078d7;\n        }\n        .return-button:hover {\n            background-color: #005a9e;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <h1>查詢資料</h1>\n        <label for=\"productName\">輸入中文品名:</label>\n        <input type=\"text\" id=\"productName\" placeholder=\"例如：皮癢濕軟膏\">\n        <div class=\"button-container\">\n            <button id=\"queryButton\">查詢資料</button>\n            <button class=\"return-button\" onclick=\"goBack()\">返回首頁</button>\n        </div>\n    </div>\n\n    <script>\n        document.getElementById('queryButton').addEventListener('click', function() {\n            const productName = document.getElementById('productName').value.trim();\n            if (productName) {\n                // 將中文品名進行 URL 編碼\n                const encodedProductName = encodeURIComponent(productName);\n                // 跳轉到新的頁面\n                window.location.href = `http://127.0.0.1:1880/query-datar/${encodedProductName}`;\n            } else {\n                alert(\"請輸入中文品名！\");\n            }\n        });\n\n        function goBack() {\n            window.location.href = '/dashboard';\n        }\n    </script>\n</body>\n</html>\n\n",
+        "output": "str",
+        "x": 370,
+        "y": 1020,
+        "wires": [
+            [
+                "18abf07c68d08c07"
+            ]
+        ]
+    },
+    {
+        "id": "5940c86a3605eff9",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-TW\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <style>\n        body {\n            font-family: 'Arial', sans-serif;\n            background-color: #f4f4f9;\n            margin: 0;\n            padding: 20px;\n        }\n        table {\n            width: 100%;\n            border-collapse: collapse;\n            margin: 20px 0;\n            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n        }\n        th, td {\n            padding: 12px 15px;\n            text-align: left;\n            border: 1px solid #ddd;\n        }\n        th {\n            background-color: #4CAF50;\n            color: white;\n            font-weight: bold;\n        }\n        tr:nth-child(even) {\n            background-color: #f2f2f2;\n        }\n        tr:hover {\n            background-color: #ddd;\n        }\n        td {\n            word-break: break-word;\n            max-width: 150px;\n        }\n    </style>\n</head>\n<body>\n    <table>\n        <thead>\n            <tr>\n                <th>許可證字號</th>\n                <th>註銷狀態</th>\n                <th>有效日期</th>\n                <th>發證日期</th>\n                <th>中文品名</th>\n                <th>英文品名</th>\n                <th>適應症</th>\n                <th>劑型</th>\n                <th>藥品類別</th>\n                <th>主成分略述</th>\n                <th>申請商名稱</th>\n                <th>製造商名稱</th>\n                <th>異動日期</th>\n            </tr>\n        </thead>\n        <tbody>\n            {{#payload}}\n                <tr>\n                    <td>{{許可證字號}}</td>\n                    <td>{{註銷狀態}}</td>\n                    <td>{{有效日期}}</td>\n                    <td>{{發證日期}}</td>\n                    <td>{{中文品名}}</td>\n                    <td>{{英文品名}}</td>\n                    <td>{{適應症}}</td>\n                    <td>{{劑型}}</td>\n                    <td>{{藥品類別}}</td>\n                    <td>{{主成分略述}}</td>\n                    <td>{{申請商名稱}}</td>\n                    <td>{{製造商名稱}}</td>\n                    <td>{{異動日期}}</td>\n                </tr>\n            {{/payload}}\n        </tbody>\n    </table>\n</body>\n</html>\n",
+        "output": "str",
+        "x": 930,
+        "y": 1060,
+        "wires": [
+            [
+                "106fb7c949f3e5a4"
+            ]
+        ]
+    },
+    {
+        "id": "464964682b06d336",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "function 21",
+        "func": "// 假設從URL的查詢參數中獲取中文品名\nvar productName = msg.req.params.productName;  // 從URL中獲取中文品名\n\n// 構建SQL查詢語句，使用反引號包裹中文欄位名稱\nmsg.topic = \"SELECT * FROM drug_info WHERE 中文品名 = '\" + productName + \"'\";\nif (!Array.isArray(msg.payload)) {\n    msg.payload = [msg.payload];  // 把物件轉換為陣列\n}\nmsg.payload = msg.payload.slice(0, 10); // 只取前 10 筆\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 510,
+        "y": 1060,
+        "wires": [
+            [
+                "0823297640369ef5"
+            ]
+        ]
+    },
+    {
+        "id": "94fd1f793ebe72f8",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/query-datar/:productName",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 250,
+        "y": 1060,
+        "wires": [
+            [
+                "464964682b06d336"
+            ]
+        ]
+    },
+    {
+        "id": "106fb7c949f3e5a4",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1070,
+        "y": 1060,
+        "wires": []
+    },
+    {
+        "id": "473810d6ca576388",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/image3",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 1540,
+        "wires": [
+            [
+                "9839f27692c4f6d9"
+            ]
+        ]
+    },
+    {
+        "id": "9839f27692c4f6d9",
+        "type": "file in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "filename": "C:\\Users\\user\\Desktop\\醫用資訊系統\\10000徽章圖.png",
+        "filenameType": "str",
+        "format": "",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 500,
+        "y": 1540,
+        "wires": [
+            [
+                "5cd7fd7a7aacb87e"
+            ]
+        ]
+    },
+    {
+        "id": "5cd7fd7a7aacb87e",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {
+            "Content-type": "image/png"
+        },
+        "x": 790,
+        "y": 1540,
+        "wires": []
+    },
+    {
+        "id": "1245805806251a11",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/image4",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 1580,
+        "wires": [
+            [
+                "7f6f1c6e9379fe7b"
+            ]
+        ]
+    },
+    {
+        "id": "7f6f1c6e9379fe7b",
+        "type": "file in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "filename": "C:\\Users\\user\\Desktop\\醫用資訊系統\\2000徽章圖.png",
+        "filenameType": "str",
+        "format": "",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 500,
+        "y": 1580,
+        "wires": [
+            [
+                "b9cf12f56df39768"
+            ]
+        ]
+    },
+    {
+        "id": "b9cf12f56df39768",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {
+            "Content-type": "image/png"
+        },
+        "x": 790,
+        "y": 1580,
+        "wires": []
+    },
+    {
+        "id": "69d26d0ee7f7eb5b",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/image5",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 1620,
+        "wires": [
+            [
+                "0ebc8d9950b35f6a"
+            ]
+        ]
+    },
+    {
+        "id": "0ebc8d9950b35f6a",
+        "type": "file in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "filename": "C:\\Users\\user\\Desktop\\醫用資訊系統\\60徽章圖.png",
+        "filenameType": "str",
+        "format": "",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 490,
+        "y": 1620,
+        "wires": [
+            [
+                "82e511750c4db2f0"
+            ]
+        ]
+    },
+    {
+        "id": "82e511750c4db2f0",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {
+            "Content-type": "image/png"
+        },
+        "x": 790,
+        "y": 1620,
+        "wires": []
+    },
+    {
+        "id": "4fb855a10c77c093",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/image6",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 1660,
+        "wires": [
+            [
+                "9aec1a10f720b9c4"
+            ]
+        ]
+    },
+    {
+        "id": "9aec1a10f720b9c4",
+        "type": "file in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "filename": "C:\\Users\\user\\Desktop\\醫用資訊系統\\2000熱量徽章圖.png",
+        "filenameType": "str",
+        "format": "",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 510,
+        "y": 1660,
+        "wires": [
+            [
+                "a8bf8c81347ac460"
+            ]
+        ]
+    },
+    {
+        "id": "a8bf8c81347ac460",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {
+            "Content-type": "image/png"
+        },
+        "x": 790,
+        "y": 1660,
+        "wires": []
+    },
+    {
+        "id": "61afcabe52cd352f",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "看診進度查詢網址(醫護人員)",
+        "url": "/progressquery-m",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 240,
+        "y": 940,
+        "wires": [
+            [
+                "c8d08b91b9eb6563"
+            ]
+        ]
+    },
+    {
+        "id": "cc9c552f4131a3ab",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 590,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "c8d08b91b9eb6563",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "index",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>進度更新</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #f4f4f4;\n    }\n    .container {\n      max-width: 600px;\n      margin: 50px auto;\n      padding: 20px;\n      background-color: #fff;\n      border-radius: 8px;\n      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n    }\n    h1 {\n      text-align: center;\n      color: #333;\n    }\n    form {\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n    select, input, button {\n      padding: 10px;\n      font-size: 16px;\n    }\n    button {\n      background-color: #0078d7;\n      color: white;\n      border: none;\n      cursor: pointer;\n    }\n    button:hover {\n      background-color: #005bb5;\n    }\n    .delete-buttons {\n      display: flex;\n      justify-content: space-between;\n      margin-top: 20px;\n    }\n  </style>\n</head>\n<body>\n\n<div class=\"container\">\n  <h1>更新看診進度</h1>\n  <form id=\"progress-form\">\n    <label for=\"department\">科別:</label>\n    <select id=\"department\" required>\n      <option value=\"\" disabled selected>請選擇科別</option>\n      <option value=\"內科\">內科</option>\n      <option value=\"外科\">外科</option>\n      <option value=\"眼科\">眼科</option>\n      <option value=\"婦科\">婦科</option>\n      <option value=\"骨科\">骨科</option>\n      <option value=\"耳鼻喉科\">耳鼻喉科</option>\n      <option value=\"兒科\">兒科</option>\n      <option value=\"泌尿科\">泌尿科</option>\n      <option value=\"消化內科\">消化內科</option>\n      <option value=\"心臟科\">心臟科</option>\n      <option value=\"內分泌科\">內分泌科</option>\n    </select>\n    \n    <label for=\"currentNumber\">當前號碼:</label>\n    <input type=\"number\" id=\"currentNumber\" required>\n    \n    <label for=\"totalWaiting\">總候診人數:</label>\n    <input type=\"number\" id=\"totalWaiting\" required>\n    \n    <button type=\"submit\">儲存進度</button>\n  </form>\n\n  <div class=\"delete-buttons\">\n    <button onclick=\"deleteCurrentDepartment()\">刪除當前科別資料</button>\n    <button onclick=\"deleteAllData()\">刪除全部資料</button>\n  </div>\n</div>\n\n<script>\n  document.getElementById('progress-form').addEventListener('submit', function(event) {\n    event.preventDefault();\n    \n    const department = document.getElementById('department').value;\n    const currentNumber = document.getElementById('currentNumber').value;\n    const totalWaiting = document.getElementById('totalWaiting').value;\n    \n    const data = {\n      department,\n      currentNumber,\n      totalWaiting\n    };\n\n    // 儲存進度數據到 localStorage\n    let progressData = JSON.parse(localStorage.getItem('progressData')) || [];\n\n    // 查找是否已經存在該科別的資料\n    const existingIndex = progressData.findIndex(item => item.department === department);\n\n    if (existingIndex !== -1) {\n      // 如果該科別資料已存在，則更新該科別的進度\n      progressData[existingIndex] = data;\n    } else {\n      // 如果該科別資料不存在，則新增資料\n      progressData.push(data);\n    }\n\n    // 更新 localStorage 中的進度數據\n    localStorage.setItem('progressData', JSON.stringify(progressData));\n\n    alert('進度已更新');\n    // 清空表單\n    document.getElementById('progress-form').reset();\n  });\n\n  // 刪除當前科別資料\n  function deleteCurrentDepartment() {\n    const department = document.getElementById('department').value;\n\n    if (!department) {\n      alert('請選擇科別');\n      return;\n    }\n\n    let progressData = JSON.parse(localStorage.getItem('progressData')) || [];\n    \n    // 查找該科別的資料並將數值設為 0\n    const existingIndex = progressData.findIndex(item => item.department === department);\n\n    if (existingIndex !== -1) {\n      progressData[existingIndex].currentNumber = 0;\n      progressData[existingIndex].totalWaiting = 0;\n\n      // 更新 localStorage 中的進度數據\n      localStorage.setItem('progressData', JSON.stringify(progressData));\n\n      alert(`已將科別：${department} 的資料歸零`);\n    } else {\n      alert('該科別資料不存在');\n    }\n\n    // 清空表單\n    document.getElementById('progress-form').reset();\n  }\n\n  // 刪除全部資料\n  function deleteAllData() {\n    localStorage.removeItem('progressData');\n    alert('所有資料已刪除');\n    document.getElementById('progress-form').reset();\n  }\n</script>\n\n</body>\n</html>\n",
+        "output": "str",
+        "x": 430,
+        "y": 940,
+        "wires": [
+            [
+                "cc9c552f4131a3ab"
+            ]
+        ]
+    },
+    {
+        "id": "7e14a3bec1992a31",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "function 24",
+        "func": "msg.topic = \"SELECT * FROM patients \";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 1180,
+        "wires": [
+            [
+                "946ba82358f60f80"
+            ]
+        ]
+    },
+    {
+        "id": "ccf1ef727e4a96ac",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/inspectionreport-api",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 230,
+        "y": 1180,
+        "wires": [
+            [
+                "7e14a3bec1992a31"
+            ]
+        ]
+    },
+    {
+        "id": "6b27a61813b47c04",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {
+            "content-type": "application/json"
+        },
+        "x": 890,
+        "y": 1180,
+        "wires": []
+    },
+    {
+        "id": "03c79a748759ecde",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "index",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>衛教資訊</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      max-width: 800px;\n      margin: 50px auto;\n      padding: 20px;\n      background-color: #f9f9f9;\n      border-radius: 8px;\n      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n    }\n\n    h1 {\n      text-align: center;\n      color: #333;\n    }\n\n    h2 {\n      margin-top: 30px;\n      color: #0056b3;\n    }\n\n    ul {\n      margin: 15px 0;\n      padding-left: 20px;\n    }\n\n    ul li {\n      margin: 10px 0;\n    }\n\n    a {\n      color: #0078d7;\n      text-decoration: none;\n    }\n\n    a:hover {\n      text-decoration: underline;\n    }\n\n    #education-content {\n      margin-top: 20px;\n      padding: 15px;\n      background-color: #e7f3ff;\n      border: 1px solid #b3d7ff;\n      border-radius: 4px;\n    }\n\n    .return-button {\n      display: block;\n      margin: 20px auto;\n      width: 150px;\n      padding: 10px 15px;\n      background-color: #0078d7;\n      color: white;\n      text-align: center;\n      border: none;\n      border-radius: 4px;\n      text-decoration: none;\n      font-size: 14px;\n      cursor: pointer;\n    }\n\n    .return-button:hover {\n      background-color: #005bb5;\n    }\n  </style>\n</head>\n<body>\n\n<h1>衛教資訊</h1>\n\n<div id=\"education-content\">\n  \n\n  <h2>衛生教育資料區</h2>\n  <ul>\n    <li><a href=\"https://www.cdc.gov.tw/Disease/SubIndex/3s96eguiLtdGQtgNv7Rk1g\" target=\"_blank\">性教育 (含愛滋病防治專區)</a></li>\n    <li><a href=\"https://www.fda.gov.tw/TC/site.aspx?sid=1816&r=701907281\" target=\"_blank\">防治食物中毒專區</a></li>\n    <li><a href=\"https://www.nutri.jtf.org.tw/Home\" target=\"_blank\">董氏基金會</a></li>\n    <li><a href=\"https://health99.hpa.gov.tw/\" target=\"_blank\">健康99</a></li>\n    <li><a href=\"https://www.fda.gov.tw/TC/site.aspx?sid=3670&r=1105199473\" target=\"_blank\">用藥安全宣導</a></li>\n  </ul>\n\n  <h2>一般傷害處理</h2>\n  <ul>\n    <li><a href=\"https://www.nhi.gov.tw/ch/cp-2782-dfe08-2951-1.html\" target=\"_blank\">頭部外傷處理</a></li>\n    <li><a href=\"https://www.nhi.gov.tw/ch/cp-2770-54417-2951-1.html\" target=\"_blank\">蛇咬傷處理</a></li>\n    <li><a href=\"https://www.nhi.gov.tw/ch/cp-2768-0c52c-2951-1.html\" target=\"_blank\">鼻出血的處理</a></li>\n    <li><a href=\"https://www.nhi.gov.tw/ch/cp-2778-ae885-2951-1.html\" target=\"_blank\">熱衰竭與中暑處理</a></li>\n    <li><a href=\"https://www.nhi.gov.tw/ch/cp-2796-d232d-2951-1.html\" target=\"_blank\">動物咬傷處理</a></li>\n    <li><a href=\"https://www.nhi.gov.tw/ch/cp-2758-39bb9-2951-1.html\" target=\"_blank\">肌肉拉傷、關節扭傷、脫臼及骨折處理</a></li>\n  </ul>\n\n  <h2>保健與營養</h2>\n  <ul>\n    <li><a href=\"https://www.youtube.com/watch?v=dy2GNexjSH8\" target=\"_blank\">塑膠食品容器具大哉問</a></li>\n    <li><a href=\"https://www.foodlabel.org.tw/FdaFrontEndApp/Law/Edit?SystemId=f27b8c5e-35c2-4a86-9b8b-d7cbbef409ab&clPublishStatus=undefined\" target=\"_blank\">包裝食品營養標示應遵行事項</a></li>\n    <li><a href=\"https://www.foodlabel.org.tw/FdaFrontEndApp\" target=\"_blank\">食藥署：食品標示服務平台</a></li>\n  </ul>\n\n  <h2>疾病與防治</h2>\n  <ul>\n    <li><a href=\"https://www.hpa.gov.tw/Pages/List.aspx?nodeid=440\" target=\"_blank\">預防熱傷害</a></li>\n    <li><a href=\"https://www.nhi.gov.tw/ch/cp-7222-50b62-3255-1.html\" target=\"_blank\">花粉熱、過敏性鼻炎處理</a></li>\n    <li><a href=\"https://health99.hpa.gov.tw/article/18173\" target=\"_blank\">經痛怎麼辦？</a></li>\n  </ul>\n  <a href=\"/dashboard\" class=\"return-button\">返回首頁</a>\n</div>\n\n</body>\n</html>\n",
+        "output": "str",
+        "x": 390,
+        "y": 1280,
+        "wires": [
+            [
+                "5e3f23982cb872e7"
+            ]
+        ]
+    },
+    {
+        "id": "6b7a112e4314b6c3",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>自我監督</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #f9f9f9;\n    }\n\n    .container {\n      max-width: 1200px;\n      margin: 50px auto;\n      background: #fff;\n      padding: 20px;\n      border-radius: 8px;\n      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n      display: flex;\n      justify-content: space-between;\n    }\n\n    .left-side, .center-side, .right-side {\n      width: 32%;\n    }\n\n    h1, h3 {\n      text-align: center;\n      color: #333;\n    }\n\n    label {\n      display: block;\n      margin: 10px 0 5px;\n      font-weight: bold;\n    }\n\n    input {\n      width: 100%;\n      padding: 10px;\n      margin-bottom: 15px;\n      border: 1px solid #ccc;\n      border-radius: 4px;\n    }\n\n    button {\n      width: 100%;\n      padding: 10px;\n      background-color: #0078d7;\n      color: white;\n      border: none;\n      border-radius: 4px;\n      font-size: 16px;\n      cursor: pointer;\n    }\n\n    button:hover {\n      background-color: #005bb5;\n    }\n\n    .chart-container {\n      margin-top: 20px;\n    }\n\n    .badge-section {\n      display: flex;\n      flex-direction: column;\n      align-items: center;\n    }\n\n    .badge-display {\n      margin-top: 20px;\n      display: none;\n    }\n\n    .badge-display img {\n      max-width: 300px; /* 將圖片寬度設為目前的 2~3 倍 */\n      display: block;\n      margin: 10px auto;\n    }\n\n    /* 改為黑色字樣，移除底線 */\n    #badge-button {\n      cursor: pointer; /* 改為顯示點擊游標 */\n      color: black; /* 文字顏色設為黑色 */\n      text-decoration: none; /* 移除底線 */\n    }\n\n    #badge-button:hover {\n      color: #005bb5;\n    }\n\n    /* 顯示使用者輸入的數據 */\n    .user-inputs {\n      margin-top: 20px;\n      padding: 15px;\n      background-color: #f0f0f0;\n      border-radius: 4px;\n      border: 1px solid #ccc;\n    }\n\n    .user-inputs p {\n      margin: 5px 0;\n    }\n\n    /* 按鈕區塊 */\n    .delete-buttons {\n      margin-top: 20px;\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n\n    .delete-buttons button {\n      background-color: #e53e3e;\n      color: white;\n      font-size: 14px;\n    }\n\n    .delete-buttons button:hover {\n      background-color: #c53030;\n    }\n\n    /* 添加徽章名稱的顯示 */\n    .badge-text {\n      margin-top: 10px;\n      font-size: 16px;\n      font-weight: bold;\n      text-align: center;\n    }\n    .return-button {\n      position: absolute;\n      top: 10px;\n      left: 10px;\n      background-color: #0078d7;\n      color: white;\n      padding: 10px 15px;\n      border: none;\n      border-radius: 4px;\n      text-decoration: none;\n      font-size: 14px;\n      cursor: pointer;\n    }\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #f9f9f9;\n    }\n\n    .header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      background-color: #f1f1f1;\n      padding: 10px 20px;\n      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n    }\n\n    .header h1 {\n      font-size: 20px;\n      margin: 0;\n      color: #333;\n    }\n\n    .header h2 {\n      font-size: 14px;\n      margin: 5px 0 0;\n      color: #555;\n    }\n\n    .header nav {\n      display: flex;\n      gap: 15px;\n    }\n\n    .header a {\n      text-decoration: none;\n      color: #0078d7;\n      font-size: 16px;\n      padding: 8px 16px;\n    }\n\n    .header a.login {\n      background-color: #ffa500;\n      color: white;\n      border-radius: 5px;\n    }\n\n    .sidebar {\n      position: sticky;\n      top: 0;\n      background-color: #f8f8f8;\n      display: flex;\n      justify-content: center;\n      padding: 10px 0;\n      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n      z-index: 1000;\n      transition: all 0.3s ease-in-out;\n    }\n\n    .sidebar a {\n      flex: 1;\n      text-align: center;\n      padding: 10px 0;\n      text-decoration: none;\n      color: black;\n      border-right: 1px solid #ccc;\n    }\n\n    .sidebar a:last-child {\n      border-right: none;\n    }\n\n    .sidebar.shrink {\n      padding: 5px 0;\n    }\n\n    .container {\n      max-width: 1200px;\n      margin: 50px auto;\n      background: #fff;\n      padding: 20px;\n      border-radius: 8px;\n      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n      display: flex;\n      justify-content: space-between;\n    }\n\n    .left-side, .center-side, .right-side {\n      width: 32%;\n    }\n\n    h1, h3 {\n      text-align: center;\n      color: #333;\n    }\n\n    label {\n      display: block;\n      margin: 10px 0 5px;\n      font-weight: bold;\n    }\n\n    input {\n      width: 100%;\n      padding: 10px;\n      margin-bottom: 15px;\n      border: 1px solid #ccc;\n      border-radius: 4px;\n    }\n\n    button {\n      width: 100%;\n      padding: 10px;\n      background-color: #0078d7;\n      color: white;\n      border: none;\n      border-radius: 4px;\n      font-size: 16px;\n      cursor: pointer;\n    }\n\n    button:hover {\n      background-color: #005bb5;\n    }\n\n  </style>\n</head>\n<body>\n  <div class=\"header\">\n    <div>\n      <h1>醫用資訊系統分析與設計</h1>\n      <h2>期末報告 Node-RED 設計</h2>\n    </div>\n    <nav>\n      <a href=\"/dashboard\">首頁</a>\n    </nav>\n  </div>\n\n  <div class=\"sidebar\" id=\"navbar\">\n    <a href=\"/my-info\">我的資料</a>\n    <a href=\"/appointment\">掛號</a>\n    <a href=\"/triage\">分診</a>\n    <a href=\"/progressquery\">看診進度</a>\n    <a href=\"/query-datar\">藥物查詢</a>\n    <a href=\"/inspectionreport\">檢驗報告查詢</a>\n    <a href=\"/healtheducation\">衛教資訊</a>\n    <a href=\"/disease-query\">疾病查詢</a>\n    <a href=\"/selfmonitoring\">自我監督</a>\n  </div>\n\n<div class=\"container\">\n  <!-- 左側數據輸入區 -->\n  <div class=\"left-side\">\n    <h1>每日數據輸入</h1>\n    <form id=\"data-form\">\n      <label for=\"date\">日期：</label>\n      <input type=\"date\" id=\"date\" required>\n      \n      <label for=\"steps\">步數：</label>\n      <input type=\"number\" id=\"steps\" placeholder=\"請輸入每日步數\" required>\n      \n      <label for=\"calories\">卡路里消耗：</label>\n      <input type=\"number\" id=\"calories\" placeholder=\"請輸入每日卡路里消耗\" required>\n      \n      <label for=\"water\">水分攝取（毫升）：</label>\n      <input type=\"number\" id=\"water\" placeholder=\"請輸入每日水分攝取\" required>\n      \n      <label for=\"exercise-time\">運動分鐘數：</label>\n      <input type=\"number\" id=\"exercise-time\" placeholder=\"請輸入運動分鐘數\" required>\n\n      <button type=\"submit\">提交</button>\n    </form>\n\n    <!-- 顯示使用者輸入的數據 -->\n    <div id=\"user-inputs\" class=\"user-inputs\">\n      <p><strong>日期：</strong><span id=\"display-date\"></span></p>\n      <p><strong>步數：</strong><span id=\"display-steps\"></span></p>\n      <p><strong>卡路里消耗：</strong><span id=\"display-calories\"></span></p>\n      <p><strong>水分攝取：</strong><span id=\"display-water\"></span></p>\n      <p><strong>運動分鐘數：</strong><span id=\"display-exercise-time\"></span></p>\n    </div>\n\n    <!-- 刪除數據的按鈕 -->\n    <div class=\"delete-buttons\">\n      <button id=\"delete-first\">刪除第一筆資料</button>\n      <button id=\"delete-last\">刪除最後一筆資料</button>\n      <button id=\"delete-all\">刪除全部資料</button>\n    </div>\n  </div>\n\n  <!-- 中間圖表區 -->\n  <div class=\"center-side\">\n    <h3>視覺化數據圖表</h3>\n    <div id=\"chart-container\" class=\"chart-container\"></div>\n  </div>\n\n  <!-- 右側徽章區 -->\n  <div class=\"right-side\">\n    <h3 id=\"badge-button\">我的徽章</h3>\n    <div class=\"badge-display\" id=\"badge-display\">\n      <p>恭喜獲得以下成就：</p>\n      <div id=\"badge-list\"></div>\n    </div>\n  </div>\n</div>\n\n<script src=\"https://cdn.jsdelivr.net/npm/chart.js\"></script>\n<script>\n    window.addEventListener('scroll', function () {\n      const navbar = document.getElementById('navbar');\n      if (window.scrollY > 100) {\n        navbar.classList.add('shrink');\n      } else {\n        navbar.classList.remove('shrink');\n      }\n    });\n  const form = document.getElementById('data-form');\n  const badgeButton = document.getElementById('badge-button');\n  const badgeDisplay = document.getElementById('badge-display');\n  const badgeList = document.getElementById('badge-list');\n  const chartContainer = document.getElementById('chart-container');\n  const userInputs = document.getElementById('user-inputs');\n  \n  const displayDate = document.getElementById('display-date');\n  const displaySteps = document.getElementById('display-steps');\n  const displayCalories = document.getElementById('display-calories');\n  const displayWater = document.getElementById('display-water');\n  const displayExerciseTime = document.getElementById('display-exercise-time');\n  \n  let dailyData = JSON.parse(localStorage.getItem('dailyData')) || [];\n  const badgeImage = \"/image3\";\n  const badgeImage1 = \"/image6\";\n  const badgeImage2 = \"/image4\";\n  const badgeImage3 = \"/image5\";\n\n  // 計算平均數值\n  function calculateAverage(data) {\n    const sum = data.reduce((acc, curr) => acc + curr, 0);\n    return sum / data.length;\n  }\n\n  // 更新圖表\n  function updateCharts() {\n    chartContainer.innerHTML = \"\";\n    const dates = dailyData.map(entry => entry.date);\n    const steps = dailyData.map(entry => entry.steps);\n    const calories = dailyData.map(entry => entry.calories);\n    const water = dailyData.map(entry => entry.water);\n    const exerciseTime = dailyData.map(entry => entry.exerciseTime);\n\n    const datasets = [\n      { label: \"步數\", data: steps, labelAvg: \"步數平均\", color: \"rgba(75, 192, 192, 1)\" },\n      { label: \"卡路里消耗\", data: calories, labelAvg: \"卡路里平均\", color: \"rgba(255, 99, 132, 1)\" },\n      { label: \"水分攝取\", data: water, labelAvg: \"水分平均\", color: \"rgba(153, 102, 255, 1)\" },\n      { label: \"運動分鐘數\", data: exerciseTime, labelAvg: \"運動平均\", color: \"rgba(255, 159, 64, 1)\" },\n    ];\n\n    datasets.forEach((dataset, index) => {\n      const ctx = document.createElement(\"canvas\");\n      chartContainer.appendChild(ctx);\n\n      const avg = calculateAverage(dataset.data);\n      \n      new Chart(ctx, {\n        type: \"bar\",\n        data: {\n          labels: dates,\n          datasets: [\n            {\n              label: dataset.label,\n              data: dataset.data,\n              backgroundColor: dataset.color,\n              borderColor: dataset.color,\n              borderWidth: 1,\n            },\n            {\n              label: dataset.labelAvg,\n              data: Array(dates.length).fill(avg),\n              type: 'line',\n              borderColor: \"black\",\n              borderWidth: 2,\n              fill: false,\n              borderDash: [5, 5],  // 虛線\n            }\n          ]\n        },\n        options: {\n          responsive: true,\n          scales: {\n            y: {\n              beginAtZero: true,\n              title: {\n                display: true,\n                text: \"數值\"\n              }\n            }\n          }\n        }\n      });\n    });\n  }\n\n  // 檢查徽章\n  function checkForBadges() {\n    badgeList.innerHTML = \"\"; // 清空徽章區域\n    if (dailyData.some(entry => entry.steps >= 10000)) {\n      const img = document.createElement(\"img\");\n      img.src = badgeImage;\n      img.style.maxWidth = \"100px\"; // 調整徽章圖片大小\n      badgeList.appendChild(img);\n      const text = document.createElement(\"p\");\n      text.textContent = \"步數大師徽章\";\n      text.classList.add(\"badge-text\");\n      badgeList.appendChild(text);\n      //alert(\"恭喜！您獲得了「步數大師徽章」！\");\n    }\n    if (dailyData.some(entry => entry.calories >= 2000)) {\n      const img = document.createElement(\"img\");\n      img.src = badgeImage1;\n      img.style.maxWidth = \"100px\"; // 調整徽章圖片大小\n      badgeList.appendChild(img);\n      const text = document.createElement(\"p\");\n      text.textContent = \"消耗卡路里徽章\";\n      text.classList.add(\"badge-text\");\n      badgeList.appendChild(text);\n      //alert(\"恭喜！您獲得了「消耗卡路里徽章」！\");\n    }\n    if (dailyData.some(entry => entry.water >= 2000)) {\n      const img = document.createElement(\"img\");\n      img.src = badgeImage2;\n      img.style.maxWidth = \"100px\"; // 調整徽章圖片大小\n      badgeList.appendChild(img);\n      const text = document.createElement(\"p\");\n      text.textContent = \"健康飲水徽章\";\n      text.classList.add(\"badge-text\");\n      badgeList.appendChild(text);\n      //alert(\"恭喜！您獲得了「健康飲水徽章」！\");\n    }\n    if (dailyData.some(entry => entry.exerciseTime >= 60)) {\n      const img = document.createElement(\"img\");\n      img.src = badgeImage3;\n      img.style.maxWidth = \"100px\"; // 調整徽章圖片大小\n      badgeList.appendChild(img);\n      const text = document.createElement(\"p\");\n      text.textContent = \"運動達人徽章\";\n      text.classList.add(\"badge-text\");\n      badgeList.appendChild(text);\n      //alert(\"恭喜！您獲得了「運動達人徽章」！\");\n    }\n  }\n\n  // 事件處理\n  form.addEventListener('submit', (e) => {\n    e.preventDefault();\n\n    const newData = {\n      date: document.getElementById('date').value,\n      steps: parseInt(document.getElementById('steps').value),\n      calories: parseInt(document.getElementById('calories').value),\n      water: parseInt(document.getElementById('water').value),\n      exerciseTime: parseInt(document.getElementById('exercise-time').value)\n    };\n\n    dailyData.push(newData);\n    localStorage.setItem('dailyData', JSON.stringify(dailyData));\n\n    // 顯示使用者輸入的數據\n    displayDate.textContent = newData.date;\n    displaySteps.textContent = newData.steps;\n    displayCalories.textContent = newData.calories;\n    displayWater.textContent = newData.water;\n    displayExerciseTime.textContent = newData.exerciseTime;\n\n    // 更新圖表和徽章\n    updateCharts();\n    checkForBadges();\n  });\n\n  // 刪除第一筆資料\n  document.getElementById('delete-first').addEventListener('click', () => {\n    if (dailyData.length > 0) {\n      dailyData.shift();\n      localStorage.setItem('dailyData', JSON.stringify(dailyData));\n      updateCharts();\n      checkForBadges();\n    }\n  });\n\n  // 刪除最後一筆資料\n  document.getElementById('delete-last').addEventListener('click', () => {\n    if (dailyData.length > 0) {\n      dailyData.pop();\n      localStorage.setItem('dailyData', JSON.stringify(dailyData));\n      updateCharts();\n      checkForBadges();\n    }\n  });\n\n  // 刪除全部資料\n  document.getElementById('delete-all').addEventListener('click', () => {\n    dailyData = [];\n    localStorage.removeItem('dailyData');\n    updateCharts();\n    checkForBadges();\n  });\n\n  // 顯示徽章區\n  badgeButton.addEventListener(\"click\", () => {\n    badgeDisplay.style.display = badgeDisplay.style.display === \"none\" ? \"block\" : \"none\";\n  });\n\n  // 初始化顯示\n  updateCharts();\n  checkForBadges();\n</script>\n\n</body>\n</html>\n",
+        "output": "str",
+        "x": 370,
+        "y": 1500,
+        "wires": [
+            [
+                "0ef9ab49da4b8f1e"
+            ]
+        ]
+    },
+    {
+        "id": "2c439cfa81e81316",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/image1",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 100,
+        "wires": [
+            [
+                "4c4d5d9752ec7ed6"
+            ]
+        ]
+    },
+    {
+        "id": "4c4d5d9752ec7ed6",
+        "type": "file in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "filename": "C:\\Users\\user\\Desktop\\醫用資訊系統\\首頁圖1.png",
+        "filenameType": "str",
+        "format": "",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 490,
+        "y": 100,
+        "wires": [
+            [
+                "b3851a95da8e555a"
+            ]
+        ]
+    },
+    {
+        "id": "b3851a95da8e555a",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {
+            "Content-type": "image/png"
+        },
+        "x": 790,
+        "y": 100,
+        "wires": []
+    },
+    {
+        "id": "3a82389d806862e1",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/image2",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 820,
+        "wires": [
+            [
+                "79d562b2de4f7461"
+            ]
+        ]
+    },
+    {
+        "id": "79d562b2de4f7461",
+        "type": "file in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "filename": "C:\\Users\\user\\Desktop\\醫用資訊系統\\首頁圖2.png",
+        "filenameType": "str",
+        "format": "",
+        "chunk": false,
+        "sendError": false,
+        "encoding": "none",
+        "allProps": false,
+        "x": 510,
+        "y": 820,
+        "wires": [
+            [
+                "7d7748d9a22663a8"
+            ]
+        ]
+    },
+    {
+        "id": "7d7748d9a22663a8",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {
+            "Content-type": "image/png"
+        },
+        "x": 770,
+        "y": 820,
+        "wires": []
+    },
+    {
+        "id": "3b261a4ce2b7c37e",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/triage",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 180,
+        "y": 780,
+        "wires": [
+            [
+                "84863b9777c8bd25"
+            ]
+        ]
+    },
+    {
+        "id": "84863b9777c8bd25",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>分診系統</title>\n  <style>\n    * {\n      box-sizing: border-box;\n    }\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #f9f9f9;\n      display: flex;\n      flex-direction: column;\n      height: 100vh;\n    }\n    /* 頂部標題與返回首頁按鈕 */\n    .header {\n      background-color: #0078d7;\n      color: #ffffff;\n      padding: 10px 20px;\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n    }\n    .header h1 {\n      margin: 0;\n      font-size: 1.2rem;\n    }\n    .header button {\n      background-color: #ffffff;\n      color: #0078d7;\n      border: none;\n      border-radius: 5px;\n      padding: 8px 12px;\n      font-size: 0.9rem;\n      cursor: pointer;\n    }\n    .header button:hover {\n      background-color: #e0e0e0;\n    }\n\n    /* 主內容區域：左右分欄 */\n    .content {\n      flex: 1;\n      display: flex;\n      flex-direction: row;\n      overflow: hidden;\n    }\n    .left-panel {\n      width: 50%;\n      background-color: #f1f1f1;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      padding: 20px;\n      box-sizing: border-box;\n    }\n    .right-panel {\n      width: 50%;\n      background-color: white;\n      padding: 20px;\n      box-sizing: border-box;\n      overflow-y: auto;\n    }\n    .right-panel h2, .right-panel h3 {\n      color: #0078d7;\n    }\n\n    /* 圖片大小調整 */\n    img {\n      width: 306px;\n      height: 661px;\n    }\n\n    .subpart-section, .symptom-section, .details-section {\n      margin-top: 20px;\n    }\n    .subpart-list, .symptom-list, .details-section {\n      margin-top: 10px;\n    }\n    .subpart-list button, .symptom-list button {\n      padding: 10px 15px;\n      margin: 5px;\n      background-color: #0078d7;\n      color: white;\n      border: none;\n      border-radius: 5px;\n      cursor: pointer;\n    }\n    .subpart-list button:hover, .symptom-list button:hover {\n      background-color: #005a9e;\n    }\n  </style>\n</head>\n<body>\n\n  <!-- 頂部區域：標題與返回首頁按鈕 -->\n  <div class=\"header\">\n    <h1>分診系統</h1>\n    <!-- 返回首頁按鈕，可在 goHome() 中實作跳轉首頁的邏輯 -->\n    <button onclick=\"goHome()\">返回首頁</button>\n  </div>\n\n  <!-- 主要內容區域：左右分欄 -->\n  <div class=\"content\">\n    <!-- 左側：人體結構圖 -->\n    <div class=\"left-panel\">\n      <img src=\"/image2\" alt=\"人體結構圖\" usemap=\"#body-map\">\n      <map name=\"body-map\">\n        <area shape=\"rect\" coords=\"91,19,215,110\" href=\"#\" alt=\"head\">\n        <area shape=\"rect\" coords=\"106,129,200,239\" href=\"#\" alt=\"chest\">\n        <area shape=\"rect\" coords=\"106,239,200,335\" href=\"#\" alt=\"abdomen\">\n        <area shape=\"rect\" coords=\"50,142,106,290\" href=\"#\" alt=\"arms\">\n        <area shape=\"rect\" coords=\"106,335,200,613\" href=\"#\" alt=\"legs\">\n      </map>\n    </div>\n\n    <!-- 右側：症狀和推薦科別 -->\n    <div class=\"right-panel\">\n      <h2>請選擇人體部位</h2>\n      <p>點擊左側圖片的部位，我們將顯示細部部位、可能的症狀及推薦科別。</p>\n      \n      <!-- 細部部位區域 -->\n      <div id=\"subpart-section\" class=\"subpart-section hidden\">\n        <h3>細部部位</h3>\n        <div id=\"subpart-list\" class=\"subpart-list\"></div>\n      </div>\n\n      <!-- 症狀區域 -->\n      <div id=\"symptom-section\" class=\"symptom-section hidden\">\n        <h3>可能的症狀</h3>\n        <div id=\"symptom-list\" class=\"symptom-list\"></div>\n      </div>\n\n      <!-- 詳細資訊區域：只顯示推薦科別 -->\n      <div id=\"details-section\" class=\"details-section hidden\">\n        <h3>推薦科別</h3>\n        <p id=\"details-text\"></p>\n      </div>\n    </div>\n  </div>\n\n  <script>\n    // 模擬返回首頁邏輯\n    function goHome() {\n      location.href='/dashboard';\n    }\n\n    const subpartsData = {\n      head: {\n        subparts: {\n          \"額頭\": { symptoms: [{ symptom: \"頭痛\", department: \"神經內科\" }, { symptom: \"局部紅腫\", department: \"皮膚科\" }] },\n          \"眼睛\": { symptoms: [{ symptom: \"視力模糊\", department: \"眼科\" }, { symptom: \"眼睛紅腫\", department: \"眼科\" }] },\n          \"耳朵\": { symptoms: [{ symptom: \"耳鳴\", department: \"耳鼻喉科\" }, { symptom: \"耳痛\", department: \"耳鼻喉科\" }] },\n          \"鼻子\": { symptoms: [{ symptom: \"鼻塞\", department: \"耳鼻喉科\" }, { symptom: \"流鼻血\", department: \"耳鼻喉科\" }] },\n          \"嘴巴\": { symptoms: [{ symptom: \"牙痛\", department: \"牙科\" }, { symptom: \"喉嚨痛\", department: \"耳鼻喉科\" }] }\n        }\n      },\n      chest: {\n        subparts: {\n          \"左胸\": { symptoms: [{ symptom: \"胸悶\", department: \"心臟科\" }, { symptom: \"心悸\", department: \"心臟科\" }] },\n          \"右胸\": { symptoms: [{ symptom: \"胸痛\", department: \"胸腔科\" }, { symptom: \"局部發炎\", department: \"一般外科\" }] },\n          \"心臟部位\": { symptoms: [{ symptom: \"心跳異常\", department: \"心臟科\" }, { symptom: \"呼吸困難\", department: \"胸腔科\" }] }\n        }\n      },\n      abdomen: {\n        subparts: {\n          \"上腹\": { symptoms: [{ symptom: \"胃痛\", department: \"腸胃科\" }, { symptom: \"嘔吐\", department: \"腸胃科\" }] },\n          \"下腹\": { symptoms: [{ symptom: \"腹瀉\", department: \"腸胃科\" }, { symptom: \"便秘\", department: \"一般內科\" }] },\n          \"肚臍周圍\": { symptoms: [{ symptom: \"腹部脹氣\", department: \"一般內科\" }, { symptom: \"局部疼痛\", department: \"腸胃科\" }] }\n        }\n      },\n      arms: {\n        subparts: {\n          \"左手臂\": { symptoms: [{ symptom: \"手麻\", department: \"骨科\" }, { symptom: \"疼痛\", department: \"骨科\" }] },\n          \"右手臂\": { symptoms: [{ symptom: \"肌肉酸痛\", department: \"復健科\" }, { symptom: \"關節腫脹\", department: \"骨科\" }] },\n          \"手肘\": { symptoms: [{ symptom: \"關節疼痛\", department: \"復健科\" }, { symptom: \"活動受限\", department: \"骨科\" }] }\n        }\n      },\n      legs: {\n        subparts: {\n          \"左腿\": { symptoms: [{ symptom: \"行走困難\", department: \"復健科\" }, { symptom: \"腫脹\", department: \"血管外科\" }] },\n          \"右腿\": { symptoms: [{ symptom: \"腿麻\", department: \"骨科\" }, { symptom: \"無力\", department: \"骨科\" }] },\n          \"膝蓋\": { symptoms: [{ symptom: \"關節疼痛\", department: \"復健科\" }, { symptom: \"紅腫\", department: \"骨科\" }] }\n        }\n      }\n    };\n\n    // 綁定人體部位點擊事件\n    document.querySelectorAll('area').forEach(area => {\n      area.addEventListener('click', event => {\n        event.preventDefault();\n        const part = event.target.alt;\n        showSubparts(part);\n      });\n    });\n\n    function showSubparts(part) {\n      const subpartSection = document.getElementById(\"subpart-section\");\n      const subpartList = document.getElementById(\"subpart-list\");\n      const symptomSection = document.getElementById(\"symptom-section\");\n      const detailsSection = document.getElementById(\"details-section\");\n\n      // 隱藏症狀與詳細資訊，重新渲染細部列表\n      subpartList.innerHTML = \"\";\n      symptomSection.classList.add(\"hidden\");\n      detailsSection.classList.add(\"hidden\");\n\n      // 取得所點擊部位的細部資料\n      if (!subpartsData[part]) return;\n\n      const subparts = subpartsData[part].subparts;\n      // 動態生成細部部位按鈕\n      Object.keys(subparts).forEach(subpart => {\n        const button = document.createElement(\"button\");\n        button.textContent = subpart;\n        button.onclick = () => showSymptoms(part, subpart);\n        subpartList.appendChild(button);\n      });\n\n      subpartSection.classList.remove(\"hidden\");\n    }\n\n    function showSymptoms(part, subpart) {\n      const symptomSection = document.getElementById(\"symptom-section\");\n      const symptomList = document.getElementById(\"symptom-list\");\n      const detailsSection = document.getElementById(\"details-section\");\n\n      // 隱藏詳細資訊，重新渲染症狀列表\n      symptomList.innerHTML = \"\";\n      detailsSection.classList.add(\"hidden\");\n\n      const subpartData = subpartsData[part].subparts[subpart];\n      if (!subpartData) return;\n\n      // 動態生成症狀按鈕\n      subpartData.symptoms.forEach(item => {\n        const button = document.createElement(\"button\");\n        button.textContent = item.symptom; // 按鈕上顯示的文字 (症狀)\n        button.onclick = () => showDetails(item);\n        symptomList.appendChild(button);\n      });\n\n      symptomSection.classList.remove(\"hidden\");\n    }\n\n    function showDetails(item) {\n      const detailsSection = document.getElementById(\"details-section\");\n      const detailsText = document.getElementById(\"details-text\");\n\n      // 只顯示推薦科別\n      detailsText.textContent = `推薦科別: ${item.department}`;\n      detailsSection.classList.remove(\"hidden\");\n    }\n  </script>\n</body>\n</html>\n\n\n\n\n",
+        "output": "str",
+        "x": 390,
+        "y": 780,
+        "wires": [
+            [
+                "465f389b9302d99b"
+            ]
+        ]
+    },
+    {
+        "id": "465f389b9302d99b",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 570,
+        "y": 780,
+        "wires": []
+    },
+    {
+        "id": "aa7f9c42c6f6d573",
+        "type": "comment",
+        "z": "e77759e8b4548d7f",
+        "name": "醫護人員網址不連通，需另外輸入網址",
+        "info": "",
+        "x": 790,
+        "y": 940,
+        "wires": []
+    },
+    {
+        "id": "555339762507cd88",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/appointment",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 210,
+        "y": 580,
+        "wires": [
+            [
+                "335588347927f5e3"
+            ]
+        ]
+    },
+    {
+        "id": "669787c419ef6c11",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 650,
+        "y": 580,
+        "wires": []
+    },
+    {
+        "id": "bfc2bb3622013156",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/createAppointment",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 230,
+        "y": 620,
+        "wires": [
+            [
+                "49c1d5c3a8da9ac4"
+            ]
+        ]
+    },
+    {
+        "id": "49c1d5c3a8da9ac4",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "Prepare Select Query",
+        "func": "var patient_id = msg.payload.patient_id;\nvar department = msg.payload.department;\nvar doctor_name = msg.payload.doctor_name;\nvar appointment_date = msg.payload.appointment_date;\nvar appointment_time = msg.payload.appointment_time;\n\nmsg.topic = `INSERT INTO appointments (patient_id, department, doctor_name, appointment_date, appointment_time)\n             VALUES (${patient_id}, '${department}', '${doctor_name}', '${appointment_date}', '${appointment_time}')`;\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 620,
+        "wires": [
+            [
+                "c8e46ba609d91869"
+            ]
+        ]
+    },
+    {
+        "id": "c8e46ba609d91869",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "511a0d0b7acd2036",
+        "name": "",
+        "x": 660,
+        "y": 620,
+        "wires": [
+            [
+                "1a3bb6280066fbc4"
+            ]
+        ]
+    },
+    {
+        "id": "1a3bb6280066fbc4",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "Display Appointments",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>掛號成功</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      background-color: #f9f9f9;\n      margin: 0;\n      padding: 20px;\n    }\n    .container {\n      max-width: 500px;\n      margin: 50px auto;\n      background: #fff;\n      border-radius: 8px;\n      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);\n      padding: 20px;\n      text-align: center;\n    }\n    h1 {\n      color: #0078d7;\n      margin-bottom: 20px;\n    }\n    .button-link {\n      display: inline-block;\n      text-decoration: none;\n      padding: 12px 20px;\n      background-color: #0078d7;\n      color: #fff;\n      border-radius: 5px;\n      font-size: 1rem;\n      transition: background 0.3s;\n    }\n    .button-link:hover {\n      background-color: #005a9e;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h1>掛號成功！</h1>\n    <a href=\"/dashboard\" class=\"button-link\">返回首頁</a>\n  </div>\n</body>\n</html>\n",
+        "output": "str",
+        "x": 860,
+        "y": 620,
+        "wires": [
+            [
+                "79028b9d02c92f39"
+            ]
+        ]
+    },
+    {
+        "id": "79028b9d02c92f39",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1030,
+        "y": 620,
+        "wires": []
+    },
+    {
+        "id": "335588347927f5e3",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "Display Appointments",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>掛號系統</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      background-color: #f9f9f9;\n      margin: 0;\n      padding: 20px;\n    }\n    h1 {\n      color: #0078d7;\n      text-align: center;\n    }\n\n    form {\n      max-width: 500px;\n      margin: 0 auto;\n      background: #fff;\n      border-radius: 8px;\n      box-shadow: 0 2px 10px rgba(0,0,0,0.1);\n      padding: 20px;\n    }\n\n    .form-row {\n      display: flex;\n      align-items: center;\n      margin-top: 15px;\n    }\n    .form-row label {\n      min-width: 100px;\n      margin-right: 10px;\n      font-weight: bold;\n    }\n    .form-row input,\n    .form-row select {\n      flex: 1;\n      padding: 8px;\n      border: 1px solid #ccc;\n      border-radius: 5px;\n    }\n\n    .button-group {\n      display: flex;\n      flex-direction: column;\n      align-items: stretch;\n    }\n    .button-group button,\n    .button-group a {\n      margin-top: 15px;\n      padding: 12px;\n      background: #0078d7;\n      color: #fff;\n      border: none;\n      border-radius: 5px;\n      font-size: 1rem;\n      text-align: center;\n      text-decoration: none;\n      cursor: pointer;\n      transition: background 0.3s;\n    }\n    .button-group button:hover,\n    .button-group a:hover {\n      background: #005a9e;\n    }\n  </style>\n</head>\n<body>\n\n  <h1>掛號系統</h1>\n\n  <form action=\"/createAppointment\" method=\"POST\">\n    <!-- 病患編號 -->\n    <div class=\"form-row\">\n      <label for=\"patient_id\">病患編號</label>\n      <input type=\"number\" id=\"patient_id\" name=\"patient_id\" placeholder=\"請輸入病患編號\" required>\n    </div>\n\n    <!-- 科別 -->\n    <div class=\"form-row\">\n      <label for=\"department\">科別</label>\n      <select id=\"department\" name=\"department\" required onchange=\"showDoctors()\">\n        <option value=\"\">請選擇科別</option>\n        <option value=\"神經內科\">神經內科</option>\n        <option value=\"皮膚科\">皮膚科</option>\n        <option value=\"眼科\">眼科</option>\n        <option value=\"耳鼻喉科\">耳鼻喉科</option>\n        <option value=\"牙科\">牙科</option>\n        <option value=\"心臟科\">心臟科</option>\n        <option value=\"胸腔科\">胸腔科</option>\n        <option value=\"一般外科\">一般外科</option>\n        <option value=\"腸胃科\">腸胃科</option>\n        <option value=\"一般內科\">一般內科</option>\n        <option value=\"骨科\">骨科</option>\n        <option value=\"復健科\">復健科</option>\n        <option value=\"血管外科\">血管外科</option>\n      </select>\n    </div>\n\n    <!-- 醫師選擇 -->\n    <div class=\"form-row\" id=\"doctorRow\" style=\"display:none;\">\n      <label for=\"doctor_name\">醫生姓名</label>\n      <select id=\"doctor_name\" name=\"doctor_name\">\n        <!-- 動態生成選項 -->\n      </select>\n    </div>\n\n    <!-- 日期 -->\n    <div class=\"form-row\">\n      <label for=\"appointment_date\">日期</label>\n      <input type=\"date\" id=\"appointment_date\" name=\"appointment_date\" required>\n    </div>\n\n    <!-- 時間 -->\n    <div class=\"form-row\">\n      <label for=\"appointment_time\">時間</label>\n      <input type=\"time\" id=\"appointment_time\" name=\"appointment_time\" required>\n    </div>\n\n    <!-- 按鈕群組 -->\n    <div class=\"button-group\">\n      <button type=\"submit\">提交掛號</button>\n      <a href=\"/dashboard\">返回首頁</a>\n    </div>\n  </form>\n\n  <script>\n    const departmentToDoctors = {\n      \"神經內科\": [\"范神內\", \"賴腦力\", \"曾神經\"],\n      \"皮膚科\": [\"林皮護\", \"周皮貞\", \"葉皮美\"],\n      \"眼科\": [\"王視明\", \"陳清光\", \"吳眼亮\"],\n      \"耳鼻喉科\": [\"王小明\", \"李小華\", \"張大勇\"],\n      \"牙科\": [\"林牙醫\", \"趙牙美\", \"許牙芳\"],\n      \"心臟科\": [\"鄭心真\", \"劉心泰\", \"潘博心\"],\n      \"胸腔科\": [\"曾胸泰\", \"魏胸生\", \"黃胸明\"],\n      \"一般外科\": [\"韓外宏\", \"郭外俊\", \"陸外雄\"],\n      \"腸胃科\": [\"李腸胃\", \"高腸康\", \"張消化\"],\n      \"一般內科\": [\"程內勤\", \"蔡內柔\", \"方內正\"],\n      \"骨科\": [\"林骨強\", \"陳骨正\", \"吳骨安\"],\n      \"復健科\": [\"周復勇\", \"許復康\", \"黃復健\"],\n      \"血管外科\": [\"孔血流\", \"錢血脈\", \"鄭外管\"]\n    };\n\n    function showDoctors() {\n      const department = document.getElementById(\"department\").value;\n      const doctorRow = document.getElementById(\"doctorRow\");\n      const doctorSelect = document.getElementById(\"doctor_name\");\n\n      if (departmentToDoctors[department]) {\n        doctorRow.style.display = \"flex\";\n        doctorSelect.innerHTML = \"\";\n\n        departmentToDoctors[department].forEach(doctor => {\n          const option = document.createElement(\"option\");\n          option.value = doctor;\n          option.textContent = doctor;\n          doctorSelect.appendChild(option);\n        });\n      } else {\n        doctorRow.style.display = \"none\";\n        doctorSelect.innerHTML = \"\";\n      }\n    }\n  </script>\n\n</body>\n</html>\n",
+        "output": "str",
+        "x": 440,
+        "y": 580,
+        "wires": [
+            [
+                "669787c419ef6c11"
+            ]
+        ]
+    },
+    {
+        "id": "0823297640369ef5",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "4cbba62e01e14304",
+        "name": "",
+        "x": 740,
+        "y": 1060,
+        "wires": [
+            [
+                "5940c86a3605eff9"
+            ]
+        ]
+    },
+    {
+        "id": "fda48e18c0841f64",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "511a0d0b7acd2036",
+        "name": "test_db",
+        "x": 600,
+        "y": 700,
+        "wires": [
+            [
+                "3806939afc8f677d"
+            ]
+        ]
+    },
+    {
+        "id": "f268e3bd8b6299e4",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "function 25",
+        "func": "msg.topic = \"SELECT * FROM appointments \";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 700,
+        "wires": [
+            [
+                "fda48e18c0841f64"
+            ]
+        ]
+    },
+    {
+        "id": "44e4e4ef2cb28869",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/getAppointments",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 220,
+        "y": 700,
+        "wires": [
+            [
+                "f268e3bd8b6299e4"
+            ]
+        ]
+    },
+    {
+        "id": "3806939afc8f677d",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 770,
+        "y": 700,
+        "wires": []
+    },
+    {
+        "id": "133bf05e4d3b97b3",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/appointment-m",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 210,
+        "y": 660,
+        "wires": [
+            [
+                "a1e46f57b138df4b"
+            ]
+        ]
+    },
+    {
+        "id": "3f970b3fedba2a97",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 650,
+        "y": 660,
+        "wires": []
+    },
+    {
+        "id": "a1e46f57b138df4b",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "Display Appointments",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>醫護人員資料檢視</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      background-color: #f9f9f9;\n      margin: 0;\n      padding: 20px;\n    }\n    h1 {\n      color: #0078d7;\n      text-align: center;\n    }\n    table {\n      width: 100%;\n      border-collapse: collapse;\n      margin-top: 20px;\n      background-color: #fff;\n      border-radius: 8px;\n      box-shadow: 0 2px 10px rgba(0,0,0,0.1);\n    }\n    table th, table td {\n      padding: 10px;\n      text-align: left;\n      border: 1px solid #ddd;\n    }\n    table th {\n      background-color: #0078d7;\n      color: white;\n    }\n    .no-data {\n      text-align: center;\n      color: #555;\n      margin-top: 20px;\n    }\n  </style>\n</head>\n<body>\n  <h1>掛號資料檢視</h1>\n  <div id=\"data-container\">\n    <p class=\"no-data\">正在載入資料...</p>\n  </div>\n\n  <script>\n    async function fetchAppointments() {\n      try {\n        // 向伺服器發送 AJAX 請求\n        const response = await fetch('/getAppointments'); // 替換為實際的 API 路徑\n        const data = await response.json();\n\n        // 清空舊的內容\n        const container = document.getElementById('data-container');\n        container.innerHTML = '';\n\n        if (data.length === 0) {\n          container.innerHTML = '<p class=\"no-data\">目前沒有掛號資料。</p>';\n          return;\n        }\n\n        // 生成表格\n        const table = document.createElement('table');\n        const thead = document.createElement('thead');\n        const tbody = document.createElement('tbody');\n\n        // 表頭\n        thead.innerHTML = `\n          <tr>\n            <th>病患編號</th>\n            <th>科別</th>\n            <th>醫生姓名</th>\n            <th>掛號日期</th>\n            <th>掛號時間</th>\n          </tr>\n        `;\n        table.appendChild(thead);\n\n        // 表格內容\n        data.forEach(appointment => {\n          const row = document.createElement('tr');\n          row.innerHTML = `\n            <td>${appointment.patient_id}</td>\n            <td>${appointment.department}</td>\n            <td>${appointment.doctor_name}</td>\n            <td>${appointment.appointment_date}</td>\n            <td>${appointment.appointment_time}</td>\n          `;\n          tbody.appendChild(row);\n        });\n        table.appendChild(tbody);\n\n        // 添加到頁面\n        container.appendChild(table);\n      } catch (error) {\n        console.error('Error fetching data:', error);\n        const container = document.getElementById('data-container');\n        container.innerHTML = '<p class=\"no-data\">載入資料時發生錯誤。</p>';\n      }\n    }\n\n    // 每 5 秒更新一次\n    setInterval(fetchAppointments, 5000);\n\n    // 初始載入\n    fetchAppointments();\n  </script>\n</body>\n</html>\n",
+        "output": "str",
+        "x": 440,
+        "y": 660,
+        "wires": [
+            [
+                "3f970b3fedba2a97"
+            ]
+        ]
+    },
+    {
+        "id": "946ba82358f60f80",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "f409c612216163f2",
+        "name": "",
+        "x": 700,
+        "y": 1180,
+        "wires": [
+            [
+                "6b27a61813b47c04"
+            ]
+        ]
+    },
+    {
+        "id": "2f724a9f9414fb66",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/save-new-patient",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 220,
+        "y": 380,
+        "wires": [
+            [
+                "65387f52daf0f861"
+            ]
+        ]
+    },
+    {
+        "id": "b7024ef4b1505fbb",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>初診患者資料填寫</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 20px;\n      background-color: #f9f9f9;\n      display: flex;\n      justify-content: center;\n      align-items: center;\n      min-height: 100vh;\n    }\n    .container {\n      max-width: 600px;\n      width: 100%;\n      background: #fff;\n      border-radius: 8px;\n      padding: 20px;\n      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n    }\n    h1 {\n      text-align: center;\n      color: #0078d7;\n      margin-bottom: 20px;\n    }\n    .info {\n      display: flex;\n      flex-direction: column;\n      gap: 15px;\n    }\n    .info-item {\n      display: flex;\n      flex-direction: column;\n    }\n    .info-item label {\n      font-weight: bold;\n      margin-bottom: 5px;\n    }\n    .info-item input {\n      width: 95%;\n      padding: 10px;\n      border: 1px solid #ccc;\n      border-radius: 5px;\n      font-size: 16px;\n    }\n    .info-item select {\n      width: 98%; /* 與輸入框一致 */\n      padding: 10px; /* 與輸入框的內邊距一致 */\n      border: 1px solid #ccc; /* 與輸入框邊框一致 */\n      border-radius: 5px; /* 與輸入框圓角一致 */\n      font-size: 16px; /* 與輸入框字體大小一致 */\n      font-family: Arial, sans-serif; /* 與輸入框字體一致 */\n      background-color: white; /* 背景色 */\n      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1); /* 與輸入框陰影一致 */\n    }\n    .info-item select:focus {\n     border-color: #0078d7; /* 聚焦時的邊框顏色 */\n      outline: none; /* 移除默認的聚焦樣式 */\n      box-shadow: 0 0 5px rgba(0, 120, 215, 0.5); /* 聚焦時的陰影效果 */\n    }\n    .buttons {\n      margin-top: 20px;\n      display: flex;\n      justify-content: space-between;\n    }\n    button {\n      padding: 10px 20px;\n      font-size: 16px;\n      border: none;\n      border-radius: 5px;\n      cursor: pointer;\n    }\n    .submit-button {\n      background-color: #0078d7;\n      color: white;\n    }\n    .submit-button:hover {\n      background-color: #005a9e;\n    }\n    .back-button {\n      background-color: #6c757d;\n      color: white;\n    }\n    .back-button:hover {\n      background-color: #5a6268;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h1>初診患者資料填寫</h1>\n    <div class=\"info\" id=\"userInfo\">\n      <div class=\"info-item\">\n        <label>姓名：</label>\n        <input type=\"text\" id=\"name\" placeholder=\"姓名\" required>\n      </div>\n      <div class=\"info-item\">\n        <label>身分證字號：</label>\n        <input type=\"text\" id=\"username\" placeholder=\"身分證字號\" required>\n      </div>\n      <div class=\"info-item\">\n        <label>生日 (西元)：</label>\n        <input type=\"date\" id=\"dob\" required>\n      </div>\n      <div class=\"info-item\">\n        <label for=\"gender\">性別：</label>\n          <select id=\"gender\" required>\n            <option value=\"\" disabled selected>請選擇性別</option>\n            <option value=\"男性\">男性</option>\n            <option value=\"女性\">女性</option>\n            <option value=\"其他\">其他</option>\n          </select>\n      </div>\n      <div class=\"info-item\">\n        <label>聯絡方式：</label>\n        <input type=\"text\" id=\"contact\" placeholder=\"聯絡方式\" required>\n      </div>\n      <div class=\"info-item\">\n        <label>身高：</label>\n        <input type=\"number\" id=\"height\" placeholder=\"身高 (cm)\" required>\n      </div>\n      <div class=\"info-item\">\n        <label>體重：</label>\n        <input type=\"number\" id=\"weight\" placeholder=\"體重 (kg)\" required>\n      </div>\n      <div class=\"info-item\">\n        <label>特殊病史：</label>\n        <input type=\"text\" id=\"medical_history\" placeholder=\"特殊病史\">\n      </div>\n      <div class=\"info-item\">\n        <label>血型：</label>\n        <input type=\"text\" id=\"blood_type\" placeholder=\"血型\" required>\n      </div>\n      <div class=\"info-item\">\n        <label>過敏原：</label>\n        <input type=\"text\" id=\"allergies\" placeholder=\"過敏原\">\n      </div>\n    </div>\n\n    <div class=\"buttons\">\n      <button class=\"back-button\" onclick=\"goBack()\">返回主頁</button>\n      <button class=\"submit-button\" onclick=\"submitForm()\">完成</button>\n    </div>\n  </div>\n\n  <script>\n  \n\n    // 設置生日欄位的最大值為今天\n    document.addEventListener(\"DOMContentLoaded\", function () {\n      const dobInput = document.getElementById(\"dob\");\n      const today = new Date().toISOString().split(\"T\")[0]; // 取得今天的日期\n      dobInput.setAttribute(\"max\", today); // 設置 max 為今天\n    });\n\n    // 將生日轉換為民國格式\n    function convertToTaiwanDate(isoDate) {\n      if (!isoDate) return '';\n      const [year, month, day] = isoDate.split(/[-/]/);\n      const taiwanYear = (parseInt(year, 10) - 1911).toString();\n      return taiwanYear + month + day;\n    }\n\n    // 返回主頁\n    function goBack() {\n      window.location.href = \"/dashboard\"; // 確保此路徑在後端已設置\n    }\n\n    // 提交表單\n    function submitForm() {\n      const submitButton = document.querySelector('.submit-button');\n      submitButton.disabled = true; // 禁用按鈕避免多次點擊\n      submitButton.textContent = '提交中...';\n\n      const formData = {\n        name: document.getElementById('name').value,\n        username: document.getElementById('username').value,\n        dob: document.getElementById('dob').value,\n        password: convertToTaiwanDate(document.getElementById('dob').value),\n        gender: document.getElementById('gender').value, \n        contact: document.getElementById('contact').value,\n        height: document.getElementById('height').value,\n        weight: document.getElementById('weight').value,\n        medical_history: document.getElementById('medical_history').value,\n        blood_type: document.getElementById('blood_type').value,\n        allergies: document.getElementById('allergies').value\n      };\n\n      // 使用 fetch 發送 POST 請求\n      fetch('/save-new-patient', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify(formData)\n      })\n        .then(response => response.json())\n        .then(data => {\n          submitButton.disabled = false; // 恢復按鈕\n          submitButton.textContent = '完成';\n          if (data.success) {\n            alert(data.message || '填寫成功！');\n            window.location.href = '/dashboard'; // 跳轉到主頁\n          } else {\n            alert(data.message || '填寫失敗，請重新嘗試。');\n          }\n        })\n        .catch(err => {\n          console.error('提交失敗:', err);\n          submitButton.disabled = false;\n          submitButton.textContent = '完成';\n          alert('系統錯誤，請稍後再試。');\n        });\n    }\n  </script>\n</body>\n</html>\n\n\n\n",
+        "output": "str",
+        "x": 370,
+        "y": 340,
+        "wires": [
+            [
+                "8652ff9b3c7a781a"
+            ]
+        ]
+    },
+    {
+        "id": "65387f52daf0f861",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "檢查和處理資料",
+        "func": "if (!msg.payload.username || !msg.payload.password || !msg.payload.dob) {\n    // 如果必要字段缺失，返回錯誤\n    msg.statusCode = 400;\n    msg.payload = { message: \"請填寫完整資料（身分證字號、密碼、生日）。\" };\n    return msg;\n}\n\n// 確保數值類型正確\nmsg.payload.height = parseFloat(msg.payload.height) || null;\nmsg.payload.weight = parseFloat(msg.payload.weight) || null;\n\n// 確保性別輸入為「男性」或「女性」\nlet gender = msg.payload.gender;\nif (gender !== '男性' && gender !== '女性' && gender !== '其他') {\n  msg.payload.gender = '未指定'; // 或者返回錯誤\n} else {\n  msg.payload.gender = gender;\n}\n\n// SQL 插入邏輯\nmsg.topic = `\n  INSERT INTO patients (\n    username, password, name, dob, gender, contact, height, weight, medical_history, blood_type, allergies\n  ) VALUES (\n    '${msg.payload.username}', '${msg.payload.password}', '${msg.payload.name}',\n    '${msg.payload.dob}', '${msg.payload.gender}', '${msg.payload.contact}',\n    ${parseFloat(msg.payload.height)}, ${parseFloat(msg.payload.weight)},\n    '${msg.payload.medical_history}', '${msg.payload.blood_type}', '${msg.payload.allergies}'\n  )\n`;\n\nreturn msg;\n\n\n// 調試輸出\nnode.warn(`SQL Query: ${msg.topic}`);\n\n\n\n// 也可以將輸出放到 msg.payload 中供 Debug 節點查看\nmsg.debugInfo = {\n    query: msg.topic,\n    params: msg.params\n};\n\nreturn msg;\n\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 440,
+        "y": 380,
+        "wires": [
+            [
+                "dde2e19030679ce3"
+            ]
+        ]
+    },
+    {
+        "id": "cac4829d01606724",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 970,
+        "y": 380,
+        "wires": []
+    },
+    {
+        "id": "dde2e19030679ce3",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "511a0d0b7acd2036",
+        "name": "test_db",
+        "x": 620,
+        "y": 380,
+        "wires": [
+            [
+                "e2d3f2646e9cd828"
+            ]
+        ]
+    },
+    {
+        "id": "aeecb01cb70c6a67",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/new-patient",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 200,
+        "y": 340,
+        "wires": [
+            [
+                "b7024ef4b1505fbb"
+            ]
+        ]
+    },
+    {
+        "id": "8652ff9b3c7a781a",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 510,
+        "y": 340,
+        "wires": []
+    },
+    {
+        "id": "e2d3f2646e9cd828",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "處理填寫結果",
+        "func": "if (msg.error) {\n    msg.statusCode = 500;\n    msg.payload = { success: false, message: \"填寫失敗，請重新填寫。\" };\n} else {\n    msg.statusCode = 200;\n    msg.payload = { success: true, message: \"填寫成功！\" };\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 800,
+        "y": 380,
+        "wires": [
+            [
+                "cac4829d01606724"
+            ]
+        ]
+    },
+    {
+        "id": "bcfee724067c0ad9",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "bb7402831ec8bfc2",
+        "name": "",
+        "x": 620,
+        "y": 1400,
+        "wires": [
+            [
+                "0e284c57c473f98e"
+            ]
+        ]
+    },
+    {
+        "id": "1cfd235c8891d93e",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "function 22",
+        "func": "msg.topic = \"SELECT * FROM disease_info \";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 430,
+        "y": 1400,
+        "wires": [
+            [
+                "bcfee724067c0ad9"
+            ]
+        ]
+    },
+    {
+        "id": "b5367ba77607dc55",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/disease-query-api",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 220,
+        "y": 1400,
+        "wires": [
+            [
+                "1cfd235c8891d93e"
+            ]
+        ]
+    },
+    {
+        "id": "0e284c57c473f98e",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 850,
+        "y": 1400,
+        "wires": []
+    },
+    {
+        "id": "78e88453122abe7f",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "疾病查詢網址",
+        "url": "/disease-query",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 1360,
+        "wires": [
+            [
+                "c9586267279782d6"
+            ]
+        ]
+    },
+    {
+        "id": "18d3f118750356a4",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 490,
+        "y": 1360,
+        "wires": []
+    },
+    {
+        "id": "c9586267279782d6",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-TW\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>疾病查詢</title>\n    <style>\n        body {\n            font-family: 'Arial', sans-serif;\n            margin: 0;\n            padding: 0;\n            display: flex;\n            height: 100vh; /* 將內容高度設為視窗高度 */\n        }\n        .button-container {\n            width: 25%;\n            background-color: #e8f5e9;\n            padding: 10px;\n            overflow-y: auto; /* 開啟垂直滾動 */\n            border-right: 2px solid #ccc;\n        }\n        .button-container h1 {\n            text-align: center;\n            font-size: 24px;\n            margin-bottom: 20px;\n            color: #4CAF50;\n        }\n        .button-container button {\n            margin: 5px;\n            padding: 10px 20px;\n            width: 100%;\n            border: none;\n            background-color: #4CAF50;\n            color: white;\n            font-size: 16px;\n            border-radius: 5px;\n            cursor: pointer;\n            text-align: left;\n        }\n        .button-container button:hover {\n            background-color: #45a049;\n        }\n        .details-container {\n            flex: 1; /* 讓右側區域自動撐滿剩餘空間 */\n            padding: 20px;\n            background: #fff;\n            overflow-y: auto; /* 詳細資訊也可滾動 */\n        }\n        .details-container h2 {\n            margin-top: 0;\n        }\n        table {\n            width: 100%;\n            border-collapse: collapse;\n        }\n        th, td {\n            border: 1px solid #ddd;\n            padding: 10px;\n        }\n        th {\n            background-color: #4CAF50;\n            color: white;\n        }\n        .intro-text {\n            font-size: 16px;\n            line-height: 1.8;\n            color: #555;\n        }\n        .intro-text a {\n            color: #4CAF50;\n            text-decoration: none;\n        }\n        .intro-text a:hover {\n            text-decoration: underline;\n        }\n        .return-button {\n            position: absolute;\n            top: 10px;\n            left: 10px;\n            background-color: #0078d7;\n            color: white;\n            padding: 10px 15px;\n            border: none;\n            border-radius: 4px;\n            text-decoration: none;\n            font-size: 14px;\n            cursor: pointer;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"button-container\" id=\"button-container\">\n        <a href=\"/dashboard\" class=\"return-button\">返回首頁</a>\n        <h1>疾病查詢</h1>\n        <!-- 左側按鈕將動態生成 -->\n    </div>\n\n    <div class=\"details-container\" id=\"details-container\">\n        <div class=\"intro-text\" id=\"intro-text\">\n            <p>在此<a href=\"https://data.gov.tw/dataset/94195\" target=\"_blank\">疾病查詢</a>中，僅有91種疾病在此目錄中，若想要查看更多疾病內容，可至 \n                <a href=\"https://web.tfrd.org.tw/diseaseDatabase.html?selectedIndex=0\" target=\"_blank\">罕見遺傳疾病一點通</a> 進行閱覽。\n            </p>\n        </div>\n        <!-- 疾病詳細資訊預設為空 -->\n        <table style=\"display: none;\">\n            <thead>\n                <tr>\n                    <th>Question</th>\n                    <th>Answer1</th>\n                    <th>Answer2</th>\n                    <th>Answer3</th>\n                    <th>Answer4</th>\n                </tr>\n            </thead>\n            <tbody id=\"details-body\">\n                <!-- 資料將動態插入 -->\n            </tbody>\n        </table>\n    </div>\n\n    <script>\n        // 從後端獲取資料\n        async function fetchDiseaseData() {\n            try {\n                const response = await fetch('http://127.0.0.1:1880/disease-query-api'); // 後端 API 位址\n                const data = await response.json(); // 假設後端返回 JSON 格式資料\n                generateButtons(data);\n            } catch (error) {\n                console.error('無法獲取疾病資料：', error);\n            }\n        }\n\n        // 動態生成按鈕，確保疾病按鈕不重複\n        function generateButtons(data) {\n            const buttonContainer = document.getElementById('button-container');\n            const uniqueDiseases = new Set(); // 使用 Set 避免重複疾病按鈕\n\n            data.forEach((item) => {\n                if (!uniqueDiseases.has(item.Disease)) {\n                    uniqueDiseases.add(item.Disease);\n                    const button = document.createElement('button');\n                    button.textContent = item.Disease; // 疾病名稱\n                    button.addEventListener('click', () => showDetails(data, item.Disease));\n                    buttonContainer.appendChild(button);\n                }\n            });\n        }\n\n        // 顯示屬於該疾病的所有問題詳細資訊\n        function showDetails(data, disease) {\n            const detailsContainer = document.getElementById('details-container');\n            const detailsBody = document.getElementById('details-body');\n            const introText = document.getElementById('intro-text');\n\n            // 隱藏介紹文字\n            introText.style.display = 'none';\n\n            // 顯示表格並清空舊資料\n            const table = detailsContainer.querySelector('table');\n            table.style.display = 'table';\n            detailsBody.innerHTML = '';\n\n            // 篩選該疾病相關的所有問題\n            const relatedData = data.filter(item => item.Disease === disease);\n            relatedData.forEach(item => {\n                const row = `\n                    <tr>\n                        <td>${item.Question}</td>\n                        <td>${item.Answer1 || ''}</td>\n                        <td>${item.Answer2 || ''}</td>\n                        <td>${item.Answer3 || ''}</td>\n                        <td>${item.Answer4 || ''}</td>\n                    </tr>\n                `;\n                detailsBody.insertAdjacentHTML('beforeend', row);\n            });\n        }\n\n        // 初始化，從後端獲取資料\n        fetchDiseaseData();\n    </script>\n</body>\n</html>\n",
+        "output": "str",
+        "x": 370,
+        "y": 1360,
+        "wires": [
+            [
+                "18d3f118750356a4"
+            ]
+        ]
+    },
+    {
+        "id": "f1f9e7c5abc22f2c",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/dashboard",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 200,
+        "y": 60,
+        "wires": [
+            [
+                "d65e583bc51e63ab"
+            ]
+        ]
+    },
+    {
+        "id": "eb33b57f2a3f2ccc",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 770,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "3c1f6d3d0b13348a",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "index",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n  <title>醫用資訊系統分析與設計</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 0;\n      background-color: #ffffff;\n    }\n\n    .header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      background-color: #f1f1f1;\n      padding: 10px 20px;\n      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n    }\n\n    .header h1 {\n      font-size: 20px;\n      margin: 0;\n      color: #333;\n    }\n\n    .header h2 {\n      font-size: 14px;\n      margin: 5px 0 0;\n      color: #555;\n    }\n\n    .header nav {\n      display: flex;\n      gap: 15px;\n    }\n\n    .header a {\n      text-decoration: none;\n      color: #0078d7;\n      font-size: 16px;\n      padding: 8px 16px;\n    }\n\n    .header a.login {\n      background-color: #ffa500;\n      color: white;\n      border-radius: 5px;\n    }\n\n    .sidebar {\n      position: sticky;\n      top: 0;\n      background-color: #f8f8f8;\n      display: flex;\n      justify-content: center;\n      padding: 10px 0;\n      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n      z-index: 1000;\n      transition: all 0.3s ease-in-out;\n    }\n\n    .sidebar a {\n      flex: 1;\n      text-align: center;\n      padding: 10px 0;\n      text-decoration: none;\n      color: black;\n      border-right: 1px solid #ccc;\n    }\n\n    .sidebar a:last-child {\n      border-right: none;\n    }\n\n    .sidebar.shrink {\n      padding: 5px 0;\n    }\n\n    .content {\n      margin: 2em auto;\n      width: 90%;\n      max-width: 1200px;\n    }\n\n    .intro-background {\n      width: 100%;\n      height: 530px;\n      background-image: url('/image1');\n      background-size: cover;\n      background-position: center;\n      position: relative;\n    }\n\n    .intro-content {\n      position: absolute;\n      top: 50%;\n      left: 50%;\n      transform: translate(-50%, -50%);\n      text-align: center;\n      background: rgba(0, 0, 0, 0.5);\n      padding: 20px;\n      border-radius: 10px;\n      color: white;\n    }\n\n    .intro-content h3 {\n      margin: 0 0 10px;\n      font-size: 24px;\n    }\n\n    .intro-content p {\n      margin: 0;\n      font-size: 16px;\n      line-height: 1.5;\n    }\n\n    footer {\n      background-color: #0078d7;\n      color: white;\n      text-align: center;\n      padding: 1em 0;\n      margin-top: 20px;\n    }\n\n  </style>\n</head>\n<body>\n  <!-- 頁首 -->\n  <div class=\"header\">\n    <div>\n      <h1>醫用資訊系統分析與設計</h1>\n      <h2>期末報告 Node-RED 設計</h2>\n    </div>\n    <div id=\"user-auth\">\n      <a href=\"/logout\" class=\"logout\" onclick=\"handleLogout(event)\">登出</a>\n\n    </div>\n  </div>\n\n  <!-- 側邊欄 -->\n  <div class=\"sidebar\" id=\"navbar\">\n    <a href=\"/my-info\">我的資料</a>\n    <a href=\"/appointment\">掛號</a>\n    <a href=\"/triage\">分診</a>\n    <a href=\"/progressquery\">看診進度</a>\n    <a href=\"/query-datar\">藥物查詢</a>\n    <a href=\"/inspectionreport\">檢驗報告查詢</a>\n    <a href=\"/healtheducation\">衛教資訊</a>\n    <a href=\"/disease-query\">疾病查詢</a>\n    <a href=\"/selfmonitoring\">自我監督</a>\n  </div>\n\n  <!-- 主內容區 -->\n  <div class=\"content\">\n    <div class=\"intro-background\">\n      <div class=\"intro-content\">\n        <h3>醫療資源查詢與個人健康監控系統</h3>\n        <p>\n          我們設計此系統為了更有效率的醫療診斷，從病患分診、疾病分析至衛教資訊，提供給您不一樣的體驗。\n        </p>\n      </div>\n    </div>\n  </div>\n\n  <!-- 頁腳 -->\n  <footer>\n    <p>版權所有 © 2024</p>\n  </footer>\n<script>\ndocument.addEventListener('DOMContentLoaded', function () {\n    // 檢查用戶登入狀態\n    fetch('/get-user-data', { credentials: 'include' }) // 確保路徑正確\n      .then(response => {\n        if (!response.ok) {\n          throw new Error(`HTTP error! status: ${response.status}`);\n        }\n        return response.json();\n      })\n      .then(data => {\n        const userAuthDiv = document.getElementById('user-auth');\n\n        if (data.status === 'success' && data.user) {\n          // 用戶已登入，顯示用戶名和登出按鈕\n          userAuthDiv.innerHTML = `\n            <span>Hi，${data.user.name}</span>\n            <a href=\"/logout\" class=\"logout\" onclick=\"handleLogout(event)\">登出</a>\n          `;\n        } else {\n          // 用戶未登入，顯示登入按鈕\n          userAuthDiv.innerHTML = `\n            <a href=\"/login\" class=\"login\">登入</a>\n          `;\n        }\n      })\n      .catch(err => {\n        console.error('獲取用戶資料失敗：', err);\n        const userAuthDiv = document.getElementById('user-auth');\n        // 確保在出錯時顯示登入按鈕\n        userAuthDiv.innerHTML = `\n          <a href=\"/login\" class=\"login\">登入</a>\n        `;\n      });\n  });\n\n function handleLogout(event) {\n    event.preventDefault();\n    fetch('/logout', { method: 'GET' })\n        .then(response => response.json())\n        .then(data => {\n            if (data.status === \"success\" && data.redirect) {\n                // 如果後端返回跳轉路徑，執行跳轉\n                window.location.href = data.redirect;\n            } else {\n                alert(data.message || \"登出失敗，請重試。\");\n            }\n        })\n        .catch(err => console.error('登出失敗：', err));\n}\n  </script>\n</body>\n</html>\n",
+        "output": "str",
+        "x": 570,
+        "y": 60,
+        "wires": [
+            [
+                "eb33b57f2a3f2ccc"
+            ]
+        ]
+    },
+    {
+        "id": "b0815f6db5e35c10",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/my-info",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 440,
+        "wires": [
+            [
+                "b2bf8a603a8afc23"
+            ]
+        ]
+    },
+    {
+        "id": "e4adc3155c8cf893",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 550,
+        "y": 440,
+        "wires": []
+    },
+    {
+        "id": "b2bf8a603a8afc23",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>我的資料</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      background-color: #f1f1f1;\n      margin: 0;\n      padding: 0;\n    }\n    h1 {\n      color: #0078d7;\n      text-align: center;\n      margin-top: 20px;\n    }\n    .container {\n      max-width: 600px;\n      margin: 30px auto;\n      background: #ffffff;\n      border-radius: 10px;\n      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);\n      padding: 30px;\n    }\n    .info {\n      display: flex;\n      flex-direction: column;\n      gap: 20px;\n      margin-bottom: 20px;\n    }\n    .info-item {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n    }\n    .info-item span {\n      font-size: 16px;\n      color: #555555;\n    }\n    .info-item input {\n      width: 70%;\n      padding: 8px;\n      border: 1px solid #cccccc;\n      border-radius: 5px;\n      font-size: 16px;\n      display: none;\n    }\n    .info-item label {\n      font-weight: bold;\n      color: #333333;\n    }\n    .button-group {\n      display: flex;\n      justify-content: space-between;\n      gap: 10px;\n    }\n    button {\n      flex: 1;\n      padding: 12px;\n      font-size: 16px;\n      border: none;\n      border-radius: 5px;\n      cursor: pointer;\n      transition: background 0.3s ease, transform 0.1s ease;\n    }\n    .edit-button {\n      background: #0078d7;\n      color: #ffffff;\n    }\n    .edit-button:hover {\n      background: #005a9e;\n      transform: translateY(-2px);\n    }\n    .save-button {\n      background: #28a745;\n      color: #ffffff;\n    }\n    .save-button:hover {\n      background: #218838;\n      transform: translateY(-2px);\n    }\n    .back-button {\n      background: #6c757d;\n      color: #ffffff;\n    }\n    .back-button:hover {\n      background: #5a6268;\n      transform: translateY(-2px);\n    }\n    .login-warning {\n      color: #dc3545;\n      font-size: 16px;\n      text-align: center;\n      margin-top: 20px;\n    }\n  </style>\n</head>\n<body>\n\n  <h1>我的資料</h1>\n\n  <div class=\"container\">\n    <!-- 資料顯示區 -->\n    <div class=\"info\" id=\"userInfo\">\n      <div class=\"info-item\">\n        <label>姓名：</label>\n        <span id=\"nameDisplay\"></span>\n      </div>\n      <div class=\"info-item\">\n        <label>身分證字號：</label>\n        <span id=\"idDisplay\"></span>\n      </div>\n      <div class=\"info-item\">\n        <label>生日：</label>\n        <span id=\"dobDisplay\"></span>\n      </div>\n      <div class=\"info-item\">\n        <label>性別：</label>\n        <span id=\"genderDisplay\"></span>\n        <input type=\"text\" id=\"genderInput\" placeholder=\"性別\">\n      </div>\n      <div class=\"info-item\">\n        <label>聯絡方式：</label>\n        <span id=\"contactDisplay\"></span>\n        <input type=\"text\" id=\"contactInput\" placeholder=\"聯絡方式\">\n      </div>\n      <div class=\"info-item\">\n        <label>身高：</label>\n        <span id=\"heightDisplay\"></span>\n        <input type=\"number\" id=\"heightInput\" placeholder=\"身高 (cm)\">\n      </div>\n      <div class=\"info-item\">\n        <label>體重：</label>\n        <span id=\"weightDisplay\"></span>\n        <input type=\"number\" id=\"weightInput\" placeholder=\"體重 (kg)\">\n      </div>\n      <div class=\"info-item\">\n        <label>特殊病史：</label>\n        <span id=\"medicalHistoryDisplay\"></span>\n        <input type=\"text\" id=\"medicalHistoryInput\" placeholder=\"特殊病史\">\n      </div>\n      <div class=\"info-item\">\n        <label>血型：</label>\n        <span id=\"bloodTypeDisplay\"></span>\n        <input type=\"text\" id=\"bloodTypeInput\" placeholder=\"血型\">\n      </div>\n      <div class=\"info-item\">\n        <label>過敏原：</label>\n        <span id=\"allergiesDisplay\"></span>\n        <input type=\"text\" id=\"allergiesInput\" placeholder=\"過敏原\">\n      </div>\n    </div>\n\n    <!-- 按鈕區 -->\n    <div class=\"button-group\">\n      <button class=\"edit-button\" id=\"editButton\" onclick=\"enableEditing()\">修改資料</button>\n      <button class=\"save-button\" id=\"saveButton\" onclick=\"saveData()\" style=\"display: none;\">完成</button>\n      <button class=\"back-button\" onclick=\"goHome()\">返回主頁</button>\n    </div>\n  </div>\n\n  <script>\n    function goHome(){\n      window.location.href = \"/dashboard\"; \n    }\n   document.addEventListener('DOMContentLoaded', function () {\n    fetch('/get-my-info', { method: 'POST', credentials: 'include' })\n        .then(response => response.json())\n        .then(data => {\n            if (data.data) {\n                const userData = data.data;\n\n                // 填充數據到對應欄位\n                document.getElementById('nameDisplay').textContent = userData.name || '空白';\n                document.getElementById('idDisplay').textContent = userData.idNumber || '空白';\n                document.getElementById('dobDisplay').textContent = userData.dob || '空白';\n                document.getElementById('genderDisplay').textContent = userData.gender || '空白';\n                document.getElementById('contactDisplay').textContent = userData.contact || '空白';\n                document.getElementById('heightDisplay').textContent = userData.height || '空白';\n                document.getElementById('weightDisplay').textContent = userData.weight || '空白';\n                document.getElementById('medicalHistoryDisplay').textContent = userData.medicalHistory || '空白';\n                document.getElementById('bloodTypeDisplay').textContent = userData.bloodType || '空白';\n                document.getElementById('allergiesDisplay').textContent = userData.allergies || '空白';\n            } else {\n                alert(data.message || \"未能加載資料\");\n            }\n        })\n        .catch(err => console.error(\"獲取用戶資料失敗：\", err));\n});\n\nfunction enableEditing() {\n    document.getElementById(\"editButton\").style.display = \"none\";\n    document.getElementById(\"saveButton\").style.display = \"block\";\n\n    // 允許編輯的字段\n    const editableFields = ['gender', 'contact', 'height', 'weight', 'medicalHistory', 'bloodType', 'allergies'];\n\n    editableFields.forEach(field => {\n        const input = document.getElementById(`${field}Input`);\n        const display = document.getElementById(`${field}Display`);\n        if (input && display) {\n            input.style.display = \"block\";\n            display.style.display = \"none\";\n            input.value = display.textContent.trim() !== \"空白\" ? display.textContent.trim() : \"\";\n        }\n    });\n}\n\n    function saveData() {\n    const updatedData = {\n        idNumber: document.getElementById('idDisplay').textContent.trim(),\n        gender: document.getElementById('genderInput').value.trim(),\n        contact: document.getElementById('contactInput').value.trim(),\n        height: parseFloat(document.getElementById('heightInput').value.trim()) || null,\n        weight: parseFloat(document.getElementById('weightInput').value.trim()) || null,\n        medicalHistory: document.getElementById('medicalHistoryInput').value.trim(),\n        bloodType: document.getElementById('bloodTypeInput').value.trim(),\n        allergies: document.getElementById('allergiesInput').value.trim(),\n    };\n\n    fetch('/update-my-info', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify(updatedData),\n        credentials: 'include'\n    })\n    .then(response => response.json())\n    .then(data => {\n        if (data.status === \"success\") {\n            alert(\"資料已成功更新！\");\n            location.reload();\n        } else {\n            alert(data.message || \"更新失敗，請重試！\");\n        }\n    })\n    .catch(err => console.error(\"更新資料失敗：\", err));\n}\n\n</script>\n</body>\n</html>\n\n\n",
+        "output": "str",
+        "x": 370,
+        "y": 440,
+        "wires": [
+            [
+                "e4adc3155c8cf893"
+            ]
+        ]
+    },
+    {
+        "id": "0c968ee6593c6033",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/login",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 180,
+        "y": 160,
+        "wires": [
+            [
+                "1a519deb76b698f2"
+            ]
+        ]
+    },
+    {
+        "id": "1a519deb76b698f2",
+        "type": "template",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "field": "payload",
+        "fieldType": "msg",
+        "format": "handlebars",
+        "syntax": "mustache",
+        "template": "<!DOCTYPE html>\n<html lang=\"zh-Hant\">\n<head>\n  <meta charset=\"UTF-8\">\n  <title>登入系統</title>\n  <style>\n    body {\n      font-family: Arial, sans-serif;\n      margin: 0;\n      padding: 20px;\n      background-color: #f9f9f9;\n      display: flex;\n      flex-direction: column;\n      min-height: 100vh;\n    }\n    nav {\n      background: #0078d7;\n      color: white;\n      padding: 10px 20px;\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n    }\n    nav a {\n      color: white;\n      text-decoration: none;\n      font-size: 16px;\n    }\n    nav a.logout {\n      background: #ff4d4d;\n      padding: 5px 10px;\n      border-radius: 4px;\n    }\n    .container {\n      max-width: 400px;\n      margin: auto;\n      background: #fff;\n      border-radius: 8px;\n      padding: 40px;\n      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);\n    }\n    h1 {\n      text-align: center;\n      color: #0078d7;\n      margin-bottom: 20px;\n    }\n    .form-item {\n      margin-bottom: 15px;\n    }\n    .form-item label {\n      display: block;\n      font-weight: bold;\n      margin-bottom: 5px;\n    }\n    .form-item input {\n      width: 95%;\n      padding: 10px;\n      border: 1px solid #ccc;\n      border-radius: 5px;\n      font-size: 16px;\n    }\n    .buttons {\n      margin-top: 20px;\n      display: flex;\n      flex-direction: column;\n      gap: 10px;\n    }\n    button {\n      width: 100%;\n      padding: 10px 20px;\n      font-size: 16px;\n      border: none;\n      border-radius: 5px;\n      cursor: pointer;\n    }\n    .new-patient-button {\n      background-color: #28a745;\n      color: white;\n    }\n    .new-patient-button:hover {\n      background-color: #218838;\n    }\n    .login-button {\n      background-color: #0078d7;\n      color: white;\n    }\n    .login-button:hover {\n      background-color: #005a9e;\n    }\n    .back-button {\n      background-color: #6c757d;\n      color: white;\n    }\n    .back-button:hover {\n      background-color: #5a6268;\n    }\n  </style>\n</head>\n<body>\n  <div class=\"container\">\n    <h1>登入系統</h1>\n    <form id=\"loginForm\">\n      <div class=\"form-item\">\n        <label for=\"username\">帳號</label>\n        <input type=\"text\" id=\"username\" name=\"username\" placeholder=\"請輸入身份證字號\" required>\n      </div>\n      <div class=\"form-item\">\n        <label for=\"password\">密碼</label>\n        <input type=\"password\" id=\"password\" name=\"password\" placeholder=\"請輸入生日 (民國年月日)\" required>\n      </div>\n    </form>\n    <div class=\"buttons\">\n      <button type=\"button\" class=\"new-patient-button\" onclick=\"newPatient()\">初診患者</button>\n      <button type=\"submit\" class=\"login-button\" form=\"loginForm\">登入</button>\n      <button type=\"button\" class=\"back-button\" onclick=\"goBack()\">返回主頁</button>\n    </div>\n  </div>\n\n  <script>\n    // 初診患者跳轉\n    function newPatient() {\n      window.location.href = \"/new-patient\";\n    }\n\n    // 返回主頁\n    function goBack() {\n      window.location.href = \"/dashboard\";\n    }\n\n    // 登入提交邏輯\n    document.getElementById('loginForm').addEventListener('submit', function (event) {\n      event.preventDefault();\n      const username = document.getElementById('username').value;\n      const password = document.getElementById('password').value;\n\n      fetch('/auth-login', {\n        method: 'POST',\n        headers: { 'Content-Type': 'application/json' },\n        body: JSON.stringify({ username, password })\n      })\n      .then(response => response.json())\n      .then(data => {\n        if (data.redirect) {\n          window.location.href = data.redirect;\n        } else {\n          alert(data.message);\n        }\n      })\n      .catch(err => {\n        console.error('登入失敗:', err);\n        alert('系統錯誤，請稍後再試。');\n      });\n    });\n\n    // 獲取登入狀態並更新導航欄\n    function updateNavbar() {\n      fetch('/get-user-data', { credentials: 'include' })\n        .then(response => response.json())\n        .then(data => {\n          const greeting = document.getElementById('user-greeting');\n          const loginLink = document.querySelector('.login');\n\n          if (data.status === 'success' && data.user) {\n            // 更新導航欄為使用者名字\n            greeting.innerText = `Hi，${data.user.name}`;\n            loginLink.style.display = 'none';\n\n            // 新增登出按鈕\n            const logoutButton = document.createElement('a');\n            logoutButton.innerText = '登出';\n            logoutButton.href = '#';\n            logoutButton.classList.add('logout');\n            logoutButton.addEventListener('click', logout);\n            document.querySelector('nav').appendChild(logoutButton);\n          }\n        })\n        .catch(error => console.error('Error fetching user data:', error));\n    }\n\n    // 登出邏輯\n    function logout(event) {\n      event.preventDefault();\n      fetch('/logout', { method: 'GET', credentials: 'include' })\n        .then(() => {\n          window.location.href = '/login';\n        })\n        .catch(error => console.error('Error logging out:', error));\n    }\n\n    // 初始化時更新導航欄\n    document.addEventListener('DOMContentLoaded', updateNavbar);\n  </script>\n</body>\n</html>\n\n",
+        "output": "str",
+        "x": 350,
+        "y": 160,
+        "wires": [
+            [
+                "22cc53ca1934ca34"
+            ]
+        ]
+    },
+    {
+        "id": "22cc53ca1934ca34",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 550,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "c16727b24d8f9602",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/auth-login",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 200,
+        "y": 200,
+        "wires": [
+            [
+                "84786da003ef9f53"
+            ]
+        ]
+    },
+    {
+        "id": "84786da003ef9f53",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "驗證帳號密碼",
+        "func": "// 構建 SQL 查詢\nmsg.topic = \"SELECT * FROM patients WHERE username = ?\";\nmsg.payload = [msg.payload.username]; // 身份證字號\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 380,
+        "y": 200,
+        "wires": [
+            [
+                "47177045dd531fdc"
+            ]
+        ]
+    },
+    {
+        "id": "47177045dd531fdc",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "511a0d0b7acd2036",
+        "name": "查詢帳號資料庫",
+        "x": 560,
+        "y": 200,
+        "wires": [
+            [
+                "3416044ef93ef4d8"
+            ]
+        ]
+    },
+    {
+        "id": "3416044ef93ef4d8",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "處理登入結果",
+        "func": "const results = msg.payload;\n\n// 帳號不存在\nif (results.length === 0) {\n    msg.statusCode = 404;\n    msg.payload = {\n        message: \"帳號不存在，跳轉至初診資料填寫頁面\",\n        redirect: \"/my-info\"\n    };\n    return msg;\n}\n\n// 驗證密碼\nconst user = results[0];\nif (user.password === msg.req.body.password) {\n    // 密碼正確，設置全域變數，模擬 Session\n    global.set('currentUser', {\n        id: user.id,\n        username: user.username,\n        name: user.name\n    });\n\n    msg.statusCode = 200;\n    msg.payload = {\n        message: \"登入成功\",\n        redirect: \"/dashboard\"\n    };\n} else {\n    // 密碼錯誤\n    msg.statusCode = 401;\n    msg.payload = {\n        message: \"密碼錯誤\"\n    };\n}\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 200,
+        "wires": [
+            [
+                "3c33ed75c58ca92d"
+            ]
+        ]
+    },
+    {
+        "id": "3c33ed75c58ca92d",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 950,
+        "y": 200,
+        "wires": []
+    },
+    {
+        "id": "491ab6b73454eb3e",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/get-my-info",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 210,
+        "y": 480,
+        "wires": [
+            [
+                "0edfe5c2db0c3513"
+            ]
+        ]
+    },
+    {
+        "id": "0edfe5c2db0c3513",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "檢查登入狀態",
+        "func": "const currentUser = global.get('currentUser'); // 获取当前用户\n\nif (!currentUser) {\n    msg.statusCode = 401;\n    msg.payload = { message: \"未登录，请登录后再操作。\" };\n    return msg;\n}\n\nmsg.topic = `\n    SELECT \n        name, username AS idNumber, dob, gender, contact, height, weight, \n        medical_history, blood_type, allergies \n    FROM patients \n    WHERE username = '${currentUser.username}';\n`;\n\nreturn msg;\n\n\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 480,
+        "wires": [
+            [
+                "3af064acd9a52059"
+            ]
+        ]
+    },
+    {
+        "id": "3af064acd9a52059",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "511a0d0b7acd2036",
+        "name": "查詢或保存病患資料",
+        "x": 620,
+        "y": 480,
+        "wires": [
+            [
+                "df3ba2fb3224abaa"
+            ]
+        ]
+    },
+    {
+        "id": "a50c6e7dcb312c97",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 1010,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "4bc24c7380141d63",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/logout",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 190,
+        "y": 280,
+        "wires": [
+            [
+                "a9244361978429e4"
+            ]
+        ]
+    },
+    {
+        "id": "a9244361978429e4",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "清除 Session",
+        "func": "// 清除全域變數中的用戶信息\nglobal.set('currentUser', null);\n\nmsg.payload = {\n    status: \"success\",\n    message: \"Logged out\",\n    redirect: \"/dashboard\"\n};\n\nreturn msg;\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 370,
+        "y": 280,
+        "wires": [
+            [
+                "d37804968df63033"
+            ]
+        ]
+    },
+    {
+        "id": "d37804968df63033",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 530,
+        "y": 280,
+        "wires": []
+    },
+    {
+        "id": "d65e583bc51e63ab",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "檢查 Session",
+        "func": "const currentUser = global.get('currentUser');\nif (currentUser) {\n    msg.templateScope = { loggedIn: true, username: currentUser.username };\n} else {\n    msg.templateScope = { loggedIn: false };\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 60,
+        "wires": [
+            [
+                "3c1f6d3d0b13348a"
+            ]
+        ]
+    },
+    {
+        "id": "691382a7623dc8d8",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/get-user-data",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 210,
+        "y": 240,
+        "wires": [
+            [
+                "edfb06a0676cfc0d"
+            ]
+        ]
+    },
+    {
+        "id": "edfb06a0676cfc0d",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "檢查用戶的登入狀態",
+        "func": "// 從全域變數中獲取當前用戶\nconst currentUser = global.get('currentUser');\n\nif (currentUser) {\n    msg.payload = {\n        status: \"success\",\n        user: {\n            id: currentUser.id,\n            name: currentUser.name,\n            username: currentUser.username\n        }\n    };\n} else {\n    msg.payload = {\n        status: \"failure\",\n        message: \"User not logged in\"\n    };\n}\n\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 240,
+        "wires": [
+            [
+                "644d94797fe7690e"
+            ]
+        ]
+    },
+    {
+        "id": "644d94797fe7690e",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 630,
+        "y": 240,
+        "wires": []
+    },
+    {
+        "id": "33b13af9d1f3c3c7",
+        "type": "http in",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "url": "/update-my-info",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 220,
+        "y": 520,
+        "wires": [
+            [
+                "615fd482bb2976ab"
+            ]
+        ]
+    },
+    {
+        "id": "615fd482bb2976ab",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "數據庫更新",
+        "func": "const updates = msg.payload;\n\nif (!updates.idNumber) {\n    msg.statusCode = 400;\n    msg.payload = { message: \"缺少身份證字號，無法更新資料。\" };\n    return msg;\n}\n\n// 构建 SQL 查询\nmsg.topic = `\n    UPDATE patients \n    SET \n        gender = ${updates.gender ? `'${updates.gender}'` : 'NULL'},\n        contact = ${updates.contact ? `'${updates.contact}'` : 'NULL'},\n        height = ${updates.height ? updates.height : 'NULL'},\n        weight = ${updates.weight ? updates.weight : 'NULL'},\n        medical_history = ${updates.medicalHistory ? `'${updates.medicalHistory}'` : 'NULL'},\n        blood_type = ${updates.bloodType ? `'${updates.bloodType}'` : 'NULL'},\n        allergies = ${updates.allergies ? `'${updates.allergies}'` : 'NULL'}\n    WHERE username = '${updates.idNumber}';\n`;\n\n// 调试打印 SQL 查询\nnode.warn(`Constructed Query: ${msg.topic}`);\n\nreturn msg;\n\n\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 520,
+        "wires": [
+            [
+                "0309655b251c8ca0"
+            ]
+        ]
+    },
+    {
+        "id": "0309655b251c8ca0",
+        "type": "mysql",
+        "z": "e77759e8b4548d7f",
+        "mydb": "511a0d0b7acd2036",
+        "name": "",
+        "x": 640,
+        "y": 520,
+        "wires": [
+            [
+                "5b1f2a4e47a2e116"
+            ]
+        ]
+    },
+    {
+        "id": "e615e3a656195733",
+        "type": "http response",
+        "z": "e77759e8b4548d7f",
+        "name": "",
+        "statusCode": "",
+        "headers": {},
+        "x": 910,
+        "y": 520,
+        "wires": []
+    },
+    {
+        "id": "df3ba2fb3224abaa",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "處理我的資料結果",
+        "func": "if (msg.payload.length === 0) {\n    msg.statusCode = 404;\n    msg.payload = { message: \"未找到病患资料。\" };\n} else {\n    const userData = msg.payload[0];\n\n    // 格式化生日为 YYYY-MM-DD\n    if (userData.dob) {\n        const dob = new Date(userData.dob);\n        const year = dob.getFullYear();\n        const month = String(dob.getMonth() + 1).padStart(2, '0'); // 月份从 0 开始\n        const day = String(dob.getDate()).padStart(2, '0');\n        userData.dob = `${year}-${month}-${day}`;\n    }\n\n    msg.statusCode = 200;\n    msg.payload = {\n        data: {\n            name: userData.name || '',\n            idNumber: userData.idNumber || '',\n            dob: userData.dob || '',\n            gender: userData.gender || '',\n            contact: userData.contact || '',\n            height: userData.height || '',\n            weight: userData.weight || '',\n            medicalHistory: userData.medical_history || '',\n            bloodType: userData.blood_type || '',\n            allergies: userData.allergies || '',\n        },\n        message: \"成功获取病患资料。\",\n    };\n}\nreturn msg;\n\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 850,
+        "y": 480,
+        "wires": [
+            [
+                "a50c6e7dcb312c97"
+            ]
+        ]
+    },
+    {
+        "id": "5b1f2a4e47a2e116",
+        "type": "function",
+        "z": "e77759e8b4548d7f",
+        "name": "function 1",
+        "func": "if (msg.error) {\n    msg.statusCode = 500;\n    msg.payload = { message: \"資料庫更新失敗：\" + msg.error.message };\n} else if (msg.payload.affectedRows === 0) {\n    msg.statusCode = 404;\n    msg.payload = { message: \"未找到符合條件的用戶。\" };\n} else {\n    msg.statusCode = 200;\n    msg.payload = { status: \"success\", message: \"資料更新成功！\" };\n}\nreturn msg;\n",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 780,
+        "y": 520,
+        "wires": [
+            [
+                "e615e3a656195733"
+            ]
+        ]
+    },
+    {
+        "id": "511a0d0b7acd2036",
+        "type": "MySQLdatabase",
+        "name": "test_db",
+        "host": "127.0.0.1",
+        "port": "3306",
+        "db": "test_db",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "4cbba62e01e14304",
+        "type": "MySQLdatabase",
+        "name": "",
+        "host": "127.0.0.1",
+        "port": "3306",
+        "db": "pharmacy_data",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "f409c612216163f2",
+        "type": "MySQLdatabase",
+        "name": "inspection_data",
+        "host": "127.0.0.1",
+        "port": "3306",
+        "db": "inspection_data",
+        "tz": "",
+        "charset": "UTF8"
+    },
+    {
+        "id": "bb7402831ec8bfc2",
+        "type": "MySQLdatabase",
+        "name": "disease_query",
+        "host": "127.0.0.1",
+        "port": "3306",
+        "db": "disease_query",
+        "tz": "",
+        "charset": "UTF8"
+    }
+]
